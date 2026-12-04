@@ -1,55 +1,82 @@
 #sky-toggle {
-  position: fixed;
-  top: 14px;
-  right: 18px;
-
-  width: 54px;
-  height: 120px;
-
-  background: transparent;
-  border: none;
-
-  cursor: pointer;
-  z-index: 9999;
+    position: fixed;
+    z-index: 9999;
+    top: 14px;
+    right: 18px;
+    width: 54px;
+    height: 120px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
-/* 绳子 */
 #sky-toggle::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-
-  width: 2px;
-  height: 70px;
-
-  transform: translateX(-50%);
-  background: rgba(255,255,255,0.35);
-  border-radius: 2px;
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 88px;
+    transform: translateX(-50%);
+    background: linear-gradient(transparent, #b5c6de7a);
 }
 
-/* 月亮/太阳 */
+:root[data-theme='light'] #sky-toggle::before {
+    background: linear-gradient(transparent, #38645366);
+}
+
+#sky-toggle:focus-visible {
+    outline: 2px solid var(--sl-color-accent-high);
+    outline-offset: .15rem;
+}
+
 #sky-toggle span {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-
-  transform: translateX(-50%);
-  font-size: 1.6rem;
-
-  transition: 0.35s ease;
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    width: 1.72rem;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity .35s ease;
 }
 
-/* 默认：深色模式（月亮） */
-.sun {
-  opacity: 0;
+#sky-toggle span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
 }
 
-/* 浅色模式 */
-:root[data-theme="light"] .moon {
-  opacity: 0;
+#sky-toggle .moon {
+    rotate: -11deg;
+    filter: drop-shadow(0 0 6px #ceddfa63);
 }
 
-:root[data-theme="light"] .sun {
-  opacity: 1;
+#sky-toggle .moon::before {
+    background:
+        radial-gradient(circle at 29% 23%, #92958366 0 6%, transparent 9%),
+        radial-gradient(circle at 24% 56%, #7f897757 0 9%, transparent 14%),
+        radial-gradient(circle at 41% 74%, #92968357 0 11%, transparent 16%),
+        radial-gradient(circle at 55% 85%, #797e7245 0 8%, transparent 12%),
+        radial-gradient(circle at 23% 25%, #f5f1d9, #d6d8bf 59%, #a2ada9 100%);
+    mask-image: radial-gradient(circle at 71% 32%, transparent 0 56%, #000 58%);
+    box-shadow: inset .04rem .02rem .18rem #fff8d997;
 }
+
+#sky-toggle .sun {
+    opacity: 0;
+    filter: drop-shadow(0 0 7px #eebd65a3) drop-shadow(0 0 13px #ffd88c6b);
+}
+
+#sky-toggle .sun::before {
+    background:
+        radial-gradient(ellipse at 29% 66%, #efad604e 0 8%, transparent 26%),
+        radial-gradient(ellipse at 72% 36%, #fbecb897 0 7%, transparent 25%),
+        radial-gradient(ellipse at 64% 66%, #f5a85549 0 12%, transparent 32%),
+        radial-gradient(circle at 38% 34%, #fff0b7 0, #ffd989 46%, #efaa54 81%, #dd8138 100%);
+    box-shadow: inset .04rem .04rem .18rem #fff0bddd, 0 0 .26rem #f3b45786;
+}
+
+:root[data-theme='light'] #sky-toggle .moon { opacity: 0; }
+:root[data-theme='light'] #sky-toggle .sun { opacity: 1; }

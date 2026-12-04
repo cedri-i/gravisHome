@@ -1,10 +1,6 @@
 #water-pond {
     display: none;
-    min-width: 0;
-    padding: .45rem;
-    border: 1px solid var(--home-line);
-    border-radius: 1.3rem;
-    background: var(--home-surface);
+    margin: 0;
 }
 
 :root[data-theme='light'] #water-pond {
@@ -12,20 +8,19 @@
 }
 
 #pond-water {
-    position: relative;
-    isolation: isolate;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
     overflow: hidden;
-    height: clamp(14rem, 24vw, 19rem);
-    border-radius: .89rem;
+    pointer-events: none;
     background:
-        radial-gradient(ellipse at 24% -12%, #f0f4dc 0, transparent 62%),
-        radial-gradient(ellipse at 95% 112%, #689a90 0, transparent 64%),
-        linear-gradient(148deg, #d9e9cf 5%, var(--pond-water, #a7c9ba) 55%, #81aca0);
-    box-shadow: inset 0 0 0 1px #274d3f16, inset 0 -12px 30px #466e5b17;
+        radial-gradient(ellipse at 14% 0%, #edf3dd, transparent 67%),
+        radial-gradient(ellipse at 97% 108%, #78a89e, transparent 62%),
+        linear-gradient(150deg, #dbe9db 5%, var(--pond-water, #b7d4c7) 54%, #97bfb1);
 }
 
-:root[data-season='winter'] #pond-water { --pond-water: #aac9be; }
-:root[data-season='autumn'] #pond-water { --pond-water: #b5c9a5; }
+:root[data-season='winter'] #pond-water { --pond-water: #b9d4cc; }
+:root[data-season='autumn'] #pond-water { --pond-water: #c4d7b9; }
 
 #pond-water::before,
 #pond-water::after {
@@ -37,31 +32,37 @@
 
 #pond-water::before {
     background:
-        repeating-radial-gradient(ellipse at 5% 4%, transparent 0 19px, #f9ffe627 20px 21px, transparent 22px 32px),
-        repeating-radial-gradient(ellipse at 108% 110%, transparent 0 23px, #edfff919 24px 25px, transparent 27px 42px);
-    mask-image: radial-gradient(ellipse at 20% 0%, #000, transparent 74%);
+        repeating-radial-gradient(ellipse at -10% 0%, transparent 0 38px, #f9ffe63d 39px 40px, transparent 42px 60px);
+    mask-image: radial-gradient(ellipse at 12% 7%, #000, transparent 73%);
 }
 
 #pond-water::after {
-    z-index: 7;
-    border-radius: inherit;
-    box-shadow: inset 0 0 22px #456b4b21;
+    background: repeating-radial-gradient(ellipse at 110% 108%, transparent 0 51px, #edfff92b 52px 53px, transparent 56px 82px);
+    mask-image: radial-gradient(ellipse at 96% 100%, #000, transparent 64%);
 }
 
-#pond-water.is-feeding-fish {
+body.is-feeding-fish {
     cursor: crosshair;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    #pond-water.is-netting-fish { cursor: none; }
+    body.is-netting-fish { cursor: none; }
+    body.is-netting-fish :is(.header, .guestbook-form, .pond-catch-result) { cursor: auto; }
 }
 
 .pond-tools {
+    position: fixed;
+    z-index: 20;
+    inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: .28rem;
-    padding: .34rem .22rem 0;
+    padding: .14rem .24rem;
+    border: 1px solid #547c6a52;
+    border-radius: .75rem;
+    background: color-mix(in srgb, var(--home-surface) 88%, transparent);
+    box-shadow: 0 .25rem .9rem #224c3e16;
 }
 
 .pond-tools button {
@@ -102,9 +103,9 @@
 
 #pond-feeding-hint {
     position: absolute;
-    inset: .55rem auto auto .55rem;
-    z-index: 10;
-    max-width: calc(100% - 1.1rem);
+    inset: auto 0 calc(100% + .5rem) auto;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
     padding: .28rem .54rem;
     border: 1px solid #547c6a35;
     border-radius: .38rem;
@@ -151,8 +152,8 @@
     background: var(--pad-notch, #b8d2b5);
 }
 
-.lotus-1 { top: 11%; left: 9%; rotate: -24deg; }
-.lotus-2 { bottom: 10%; left: 13%; rotate: 139deg; scale: .75; animation-delay: -8s; }
+.lotus-1 { top: 43%; left: 6%; rotate: -24deg; }
+.lotus-2 { top: 34%; right: 9%; rotate: 139deg; scale: .75; animation-delay: -8s; }
 
 @keyframes pond-lotus-float {
     0%, 100% { translate: 0 0; }
@@ -179,8 +180,9 @@
 
 .pond-fish {
     z-index: 3;
-    width: 78px;
-    height: 26px;
+    width: clamp(74px, 6.7vw, 96px);
+    height: auto;
+    aspect-ratio: 3;
     border-radius: 64% 49% 54% 60%;
     background:
         radial-gradient(ellipse at 67% 20%, var(--koi-mark) 0 14%, transparent 16%),
@@ -192,7 +194,7 @@
 
 .koi-orange { --koi-mark: #cb693f; }
 .koi-red { --koi-mark: #ad4936; }
-.fish-2 { width: 70px; height: 24px; }
+.fish-2 { width: clamp(68px, 6.1vw, 87px); }
 
 .fish-tail,
 .fish-fin,
@@ -336,8 +338,8 @@
 }
 
 #fish-net-cursor {
-    position: absolute;
-    z-index: 12;
+    position: fixed;
+    z-index: 24;
     width: 3.7rem;
     aspect-ratio: 1;
     transform: translate(-40%, -36%);
@@ -347,9 +349,8 @@
 
 .pond-catch-result {
     display: grid;
-    position: absolute;
-    z-index: 14;
-    inset: 50% auto auto 50%;
+    position: fixed;
+    z-index: 25;
     transform: translate(-50%, -50%);
     justify-items: center;
     gap: .45rem;
@@ -394,7 +395,9 @@
 .pond-catch-actions button:hover { background: var(--home-line); }
 
 @media (max-width: 47.99rem) {
-    #pond-water { height: clamp(12rem, 60vw, 15rem); }
+    .pond-tools { bottom: calc(max(.86rem, env(safe-area-inset-bottom)) + 3.2rem); }
+    .lotus-1 { left: 2%; scale: .78; }
+    .lotus-2 { right: 5%; scale: .65; }
 }
 
 @media (prefers-reduced-motion: reduce) {

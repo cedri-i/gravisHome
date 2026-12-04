@@ -104,8 +104,8 @@ export default defineConfig({
     btn = document.createElement('button');
     btn.id = 'sky-toggle';
     btn.type = 'button';
-    btn.setAttribute('aria-label', 'Toggle day night');
-    btn.innerHTML = '<span class="moon">&#127769;</span><span class="sun">&#9728;&#65039;</span>';
+    btn.setAttribute('aria-label', '切换深浅色模式');
+    btn.innerHTML = '<span class="moon" aria-hidden="true"></span><span class="sun" aria-hidden="true"></span>';
     document.body.appendChild(btn);
   }
 

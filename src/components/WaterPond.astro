@@ -2,12 +2,11 @@
 import '../styles/waterpond.css';
 ---
 
-<section id="water-pond" aria-label="池塘">
-  <div id="pond-water">
+<section id="water-pond" class="not-content" aria-label="池塘">
+  <div id="pond-water" aria-hidden="true">
     <span class="pond-stones" aria-hidden="true"></span>
     <span class="pond-lotus lotus-1"></span>
     <span class="pond-lotus lotus-2"></span>
-    <span id="fish-net-cursor" aria-hidden="true" hidden></span>
 
     <span class="pond-turtle turtle-1">
       <span class="turtle-head"></span>
@@ -40,12 +39,13 @@ import '../styles/waterpond.css';
     <span class="pond-fish mini-fish mini-3 koi-blue"></span>
     <span class="pond-fish mini-fish mini-4 koi-white"></span>
     <span class="pond-fish mini-fish mini-5 koi-gold"></span>
+  </div>
+  <span id="fish-net-cursor" aria-hidden="true" hidden></span>
+  <div class="pond-tools">
     <span id="pond-feeding-hint" role="status" hidden>
       <span class="pond-feeding-mouse">点水面或按 ↓ 投喂，Esc 退出</span>
       <span class="pond-feeding-touch">点水面投喂，再点「喂鱼」退出</span>
     </span>
-  </div>
-  <div class="pond-tools">
     <button id="fish-food-bag" type="button" aria-pressed="false" aria-keyshortcuts="ArrowDown" aria-describedby="pond-feeding-hint">
       <span class="pond-tool-icon" aria-hidden="true"></span>喂鱼
     </button>
@@ -57,13 +57,14 @@ import '../styles/waterpond.css';
 
 <script is:inline>
   (() => {
+    const pond = document.getElementById('water-pond');
     const water = document.getElementById('pond-water');
     const foodBag = document.getElementById('fish-food-bag');
     const feedingHint = document.getElementById('pond-feeding-hint');
     const fishNet = document.getElementById('fish-net-tool');
     const fishNetCursor = document.getElementById('fish-net-cursor');
 
-    if (!water) return;
+    if (!pond || !water) return;
 
     const grainsPerDrop = 8;
     const maxGrains = 32;
@@ -84,6 +85,7 @@ import '../styles/waterpond.css';
     const angleDiff = (target, current) => (((target - current + 180) % 360 + 360) % 360) - 180;
     const rand = (min, max) => min + Math.random() * (max - min);
     const isLightTheme = () => document.documentElement.dataset.theme === 'light';
+    const pageControls = 'a, button, input, textarea, label, form, summary, select, dialog, [contenteditable], [role="button"], [role="link"], [role="dialog"], .header, .pond-tools';
 
     function getPondBounds() {
       const { clientWidth: width, clientHeight: height } = water;
@@ -120,7 +122,7 @@ import '../styles/waterpond.css';
     function setNetMode(next) {
       nettingMode = next;
       fishNet?.setAttribute('aria-pressed', String(next));
-      water.classList.toggle('is-netting-fish', next);
+      document.body.classList.toggle('is-netting-fish', next);
       if (!next) fishNetCursor?.setAttribute('hidden', '');
     }
 
@@ -129,7 +131,7 @@ import '../styles/waterpond.css';
       feedingMode = next;
       foodBag?.setAttribute('aria-pressed', String(feedingMode));
       feedingHint?.toggleAttribute('hidden', !feedingMode);
-      water.classList.toggle('is-feeding-fish', feedingMode);
+      document.body.classList.toggle('is-feeding-fish', feedingMode);
     }
 
     foodBag?.addEventListener('click', () => {
@@ -333,7 +335,7 @@ import '../styles/waterpond.css';
     }
 
     function showCatchResult(caught) {
-      water.querySelector('.pond-catch-result')?.remove();
+      pond.querySelector('.pond-catch-result')?.remove();
 
       const result = document.createElement('div');
       const caughtFish = caught.el.cloneNode(true);
@@ -345,6 +347,8 @@ import '../styles/waterpond.css';
       result.className = 'pond-catch-result';
       result.setAttribute('role', 'dialog');
       result.setAttribute('aria-label', '捞到鱼之后的选择');
+      result.style.left = `${clamp(caught.x, 100, bounds.width - 100)}px`;
+      result.style.top = `${clamp(caught.y - 36, 138, bounds.height - 90)}px`;
       result.innerHTML = [
         '<div class="pond-caught-net" aria-hidden="true">',
           '<span class="pond-caught-fish-slot"></span>',
@@ -366,7 +370,7 @@ import '../styles/waterpond.css';
         });
       });
 
-      water.appendChild(result);
+      pond.appendChild(result);
       result.querySelector('button')?.focus({ preventScroll: true });
       setTimeout(() => result.classList.add('is-ready'), 20);
     }
@@ -572,18 +576,22 @@ import '../styles/waterpond.css';
       return { x: event.clientX - rect.left, y: event.clientY - rect.top };
     }
 
-    water.addEventListener('pointermove', (event) => {
-      if (!nettingMode || event.pointerType === 'touch' || event.target.closest('.pond-catch-result')) return;
+    window.addEventListener('pointermove', (event) => {
+      if (!nettingMode || event.pointerType === 'touch') return;
+      if (event.target.closest?.(pageControls)) {
+        fishNetCursor.hidden = true;
+        return;
+      }
       const { x, y } = pointerPosition(event);
       fishNetCursor.style.left = `${x}px`;
       fishNetCursor.style.top = `${y}px`;
       fishNetCursor.hidden = false;
     });
 
-    water.addEventListener('pointerleave', () => { fishNetCursor.hidden = true; });
+    document.documentElement.addEventListener('pointerleave', () => { fishNetCursor.hidden = true; });
 
-    water.addEventListener('click', (event) => {
-      if (!event.detail || event.target.closest('.pond-catch-result')) return;
+    window.addEventListener('click', (event) => {
+      if (!isLightTheme() || !event.detail || event.defaultPrevented || event.target.closest?.(pageControls)) return;
       wakeRestingTurtle();
       const { x, y } = pointerPosition(event);
       if (nettingMode) tryCatchFish(x, y);
@@ -640,7 +648,7 @@ import '../styles/waterpond.css';
         lastDropAt = -Infinity;
         setFeedingMode(false);
         setNetMode(false);
-        water.querySelector('.pond-catch-result')?.remove();
+        pond.querySelector('.pond-catch-result')?.remove();
         while (foodGrains.length) removeGrain(foodGrains.length - 1);
       }
     }
