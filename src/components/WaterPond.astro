@@ -63,6 +63,7 @@ import '../styles/waterpond.css';
     const grainsPerDrop = 8;
     const maxGrains = 32;
     const dropInterval = 350;
+    const turtleTurnLimit = 1.8; // Degrees per 60 Hz frame.
     const foodGrains = [];
     let feedingMode = false;
     let lastDropAt = -Infinity;
@@ -73,7 +74,7 @@ import '../styles/waterpond.css';
     const swimmers = [];
     const lotusPads = [];
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    const angleDiff = (target, current) => ((target - current + 540) % 360) - 180;
+    const angleDiff = (target, current) => (((target - current + 180) % 360 + 360) % 360) - 180;
     const rand = (min, max) => min + Math.random() * (max - min);
     const isLightTheme = () => document.documentElement.dataset.theme === 'light';
 
@@ -323,13 +324,11 @@ import '../styles/waterpond.css';
     function wakeRestingTurtle() {
       lastUserActivity = performance.now();
       for (const turtle of swimmers) {
-        if (turtle.kind !== 'turtle' || turtle.turtleState === 'roam') continue;
+        if (turtle.kind !== 'turtle' || !turtle.turtleRestTarget) continue;
         turtle.turtleState = 'leaving';
         turtle.turtleRestTarget = null;
         turtle.turtleRestUntil = lastUserActivity + 1800;
         turtle.el.classList.remove('is-resting');
-        turtle.vx += turtle.x < window.innerWidth / 2 ? -0.75 : 0.75;
-        turtle.vy += rand(-0.28, 0.28);
       }
     }
 
@@ -500,8 +499,9 @@ import '../styles/waterpond.css';
             if (now > fish.turtleRestUntil) wakeRestingTurtle();
           }
 
-          if (fish.turtleState === 'leaving' && now > fish.turtleRestUntil) {
-            fish.turtleState = 'roam';
+          if (fish.turtleState === 'leaving') {
+            if (now > fish.turtleRestUntil) fish.turtleState = 'roam';
+            else targetVx += fish.x < width / 2 ? -0.6 : 0.6;
           }
         }
 
@@ -550,8 +550,10 @@ import '../styles/waterpond.css';
 
         if (speed > 0.035) {
           const targetAngle = Math.atan2(fish.vy, fish.vx) * 180 / Math.PI;
-          const turnRate = grain ? 0.16 : isTurtle ? 0.035 : isMini ? 0.055 : 0.075;
-          fish.angle += angleDiff(targetAngle, fish.angle) * (1 - (1 - turnRate) ** step);
+          const turnRate = isTurtle ? 0.035 : grain ? 0.16 : isMini ? 0.055 : 0.075;
+          const turn = angleDiff(targetAngle, fish.angle) * (1 - (1 - turnRate) ** step);
+          const limit = turtleTurnLimit * step;
+          fish.angle += isTurtle ? clamp(turn, -limit, limit) : turn;
         }
 
         fish.el.style.transform = `translate3d(${fish.x - fish.halfWidth}px, ${fish.y - fish.halfHeight}px, 0) rotate(${fish.angle}deg) scale(${fish.size})`;
