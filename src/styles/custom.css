@@ -2111,10 +2111,6 @@ starlight-theme-select svg,
     opacity: .7;
 }
 
-:root[data-theme="light"] body:has(#water-pond) .page {
-    background-color: #adcbd2;
-}
-
 :root[data-theme="light"] .hero,
 :root[data-theme="light"] .feature-grid,
 :root[data-theme="light"] .guestbook-section {
@@ -2701,21 +2697,6 @@ body:has(.home-starsky) .home-theme-face-back {
 :root:not([data-theme='dark']) body:has(.home-starsky) .hero .actions .sl-link-button.secondary:focus-visible .home-theme-face-front {
     border-color: rgba(166, 207, 235, .58);
     background: rgba(14, 30, 65, .48);
-}
-
-:root[data-theme='light'] body:has(.home-starsky) .hero .actions .sl-link-button.primary {
-    border-color: rgba(31, 91, 105, .46);
-    background:
-        repeating-radial-gradient(ellipse at -8% 118%, transparent 0 13px, rgba(28, 102, 112, .085) 14px 15px, transparent 16px 24px),
-        repeating-radial-gradient(ellipse at 104% -24%, transparent 0 17px, rgba(28, 102, 112, .06) 18px 19px, transparent 20px 30px),
-        linear-gradient(118deg, rgba(224, 244, 244, .82), rgba(204, 230, 235, .72));
-    color: #183d48;
-}
-
-:root[data-theme='light'] body:has(.home-starsky) .home-theme-face-front {
-    border-color: rgba(36, 73, 83, .4);
-    background: rgba(236, 246, 246, .38);
-    color: #28464d;
 }
 
 @media (max-width: 36rem) {

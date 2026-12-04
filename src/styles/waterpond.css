@@ -1,1577 +1,409 @@
 #water-pond {
     display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
+    min-width: 0;
+    padding: .45rem;
+    border: 1px solid var(--home-line);
+    border-radius: 1.3rem;
+    background: var(--home-surface);
 }
 
-:root[data-theme="light"] #water-pond {
+:root[data-theme='light'] #water-pond {
     display: block;
 }
 
-#fish-food-bag {
-    position: fixed;
-    right: 2rem;
-    bottom: 2rem;
-    z-index: 20;
-    width: 4.2rem;
-    height: 5rem;
-    border: 1px solid rgba(120, 53, 15, .28);
-    border-radius: .65rem .65rem 1rem 1rem;
+#pond-water {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(14rem, 24vw, 19rem);
+    border-radius: .89rem;
     background:
-        radial-gradient(circle at 50% 24%, rgba(255,255,255,.45), transparent 18%),
-        linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #92400e 100%);
-    box-shadow:
-        0 12px 28px rgba(60, 40, 10, .22),
-        inset 0 1px 0 rgba(255,255,255,.5);
-    cursor: pointer;
-    pointer-events: auto;
+        radial-gradient(ellipse at 24% -12%, #f0f4dc 0, transparent 62%),
+        radial-gradient(ellipse at 95% 112%, #689a90 0, transparent 64%),
+        linear-gradient(148deg, #d9e9cf 5%, var(--pond-water, #a7c9ba) 55%, #81aca0);
+    box-shadow: inset 0 0 0 1px #274d3f16, inset 0 -12px 30px #466e5b17;
 }
 
-#fish-food-bag::before {
-    content: "鱼食";
+:root[data-season='winter'] #pond-water { --pond-water: #aac9be; }
+:root[data-season='autumn'] #pond-water { --pond-water: #b5c9a5; }
+
+#pond-water::before,
+#pond-water::after {
+    content: '';
     position: absolute;
-    left: 50%;
-    top: 42%;
-    transform: translate(-50%, -50%);
-    color: #78350f;
-    font-size: .9rem;
-    font-weight: 800;
-    letter-spacing: .08em;
-}
-
-#fish-food-bag::after {
-    content: "";
-    position: absolute;
-    left: 18%;
-    right: 18%;
-    top: .5rem;
-    height: .45rem;
-    border-radius: 999px;
-    background: rgba(120, 53, 15, .38);
-}
-
-#fish-food-bag.is-active {
-    transform: translateY(-3px) rotate(-3deg);
-    box-shadow:
-        0 18px 40px rgba(60, 40, 10, .3),
-        0 0 0 4px rgba(250, 204, 21, .25);
-}
-
-body.is-feeding-fish {
-    cursor: copy;
-}
-
-.pond-ripple {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.34);
-    box-shadow: 0 0 14px rgba(255,255,255,.10);
-    transform: translate(-50%, -50%);
-    animation: pondRipple 1.5s ease-out forwards;
-}
-
-@keyframes pondRipple {
-    from { width: 8px; height: 8px; opacity: .75; }
-    to { width: 110px; height: 110px; opacity: 0; }
-}
-
-.pond-leaf {
-    position: fixed;
-    width: 54px;
-    height: 30px;
-    border-radius: 70% 18% 65% 22%;
-    background:
-        linear-gradient(90deg, transparent 48%, rgba(120,53,15,.55) 49% 51%, transparent 52%),
-        radial-gradient(circle at 28% 34%, rgba(255,220,130,.35), transparent 22%),
-        linear-gradient(135deg, #9f6840 0%, #7a5238 48%, #4f382b 100%);
-    opacity: .58;
-    box-shadow:
-        inset 8px 4px 10px rgba(255,237,213,.14),
-        inset -10px -8px 12px rgba(60,25,8,.35),
-        0 8px 18px rgba(20,70,85,.16);
-}
-
-.pond-leaf::before {
-    content: "";
-    position: absolute;
-    left: 9px;
-    right: 7px;
-    top: 50%;
-    height: 1px;
-    background: rgba(255,237,213,.45);
-    transform: rotate(-12deg);
-}
-
-.pond-leaf::after {
-    content: "";
-    position: absolute;
-    right: -5px;
-    top: 13px;
-    width: 14px;
-    height: 3px;
-    border-radius: 999px;
-    background: #78350f;
-    transform: rotate(-20deg);
-}
-
-.leaf-1 { left: 18%; top: 28%; animation: leafDrift 24s ease-in-out infinite; }
-.leaf-2 { left: 72%; top: 38%; animation: leafDrift 31s ease-in-out infinite reverse; }
-.leaf-3 { left: 46%; top: 70%; animation: leafDrift 27s ease-in-out infinite; }
-
-@keyframes leafDrift {
-    0%,100% { transform: translate(0,0) rotate(-8deg); }
-    35% { transform: translate(26px,14px) rotate(7deg); }
-    70% { transform: translate(-18px,24px) rotate(-16deg); }
-}
-
-.pond-fish {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 92px;
-    height: 34px;
-    border-radius: 55% 48% 48% 55%;
-    transform-origin: 50% 50%;
-    background:
-        radial-gradient(circle at 30% 42%, rgba(255,255,255,.95) 0 18%, transparent 19%),
-        radial-gradient(circle at 54% 58%, rgba(239,68,68,.85) 0 13%, transparent 14%),
-        radial-gradient(circle at 68% 34%, rgba(249,115,22,.72) 0 16%, transparent 17%),
-        linear-gradient(90deg, #fff7ed 0%, #fed7aa 34%, #fb923c 70%, #ea580c 100%);
-    opacity: .72;
-    filter: saturate(.86) drop-shadow(0 7px 12px rgba(42,78,86,.14));
-}
-
-.pond-fish::before {
-    content: "";
-    position: absolute;
-    left: 12px;
-    top: 4px;
-    width: 68px;
-    height: 25px;
-    border-radius: 50%;
-    background:
-        repeating-linear-gradient(
-            90deg,
-            rgba(255,255,255,.18) 0 4px,
-            transparent 5px 10px
-        );
-    opacity: .34;
-}
-
-.fish-tail {
-    position: absolute;
-    left: -18px;
-    top: 5px;
-    width: 28px;
-    height: 25px;
-    background: linear-gradient(135deg, #fb923c, #c2410c);
-    clip-path: polygon(100% 50%, 0 0, 18% 50%, 0 100%);
-    opacity: .9;
-    animation: tailWave .62s ease-in-out infinite alternate;
-    transform-origin: right center;
-}
-
-.fish-fin {
-    position: absolute;
-    background: rgba(194,65,12,.68);
-}
-
-.fish-fin.top {
-    top: -6px;
-    left: 42px;
-    width: 22px;
-    height: 13px;
-    clip-path: polygon(0 100%, 50% 0, 100% 100%);
-}
-
-.fish-fin.side {
-    left: 46px;
-    top: 19px;
-    width: 22px;
-    height: 12px;
-    border-radius: 80% 20%;
-    transform: rotate(18deg);
-}
-
-.fish-eye {
-    position: absolute;
-    right: 13px;
-    top: 10px;
-    width: 4px;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(20,20,20,.86);
-    box-shadow: 0 0 0 1px rgba(255,255,255,.7);
-}
-
-.fish-mark {
-    position: absolute;
-    border-radius: 999px;
-    background: rgba(185,28,28,.72);
-    mix-blend-mode: multiply;
-}
-
-.mark-1 {
-    left: 28px;
-    top: 7px;
-    width: 18px;
-    height: 10px;
-    transform: rotate(-18deg);
-}
-
-.mark-2 {
-    left: 58px;
-    top: 17px;
-    width: 15px;
-    height: 9px;
-    transform: rotate(22deg);
-}
-
-@keyframes tailWave {
-    from { transform: rotate(-10deg) scaleY(.94); }
-    to { transform: rotate(10deg) scaleY(1.06); }
-}
-
-.fish-food-grain {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 12;
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: #9a5a1f;
-    box-shadow:
-        inset 0 -1px 2px rgba(74, 35, 12, .28),
-        0 0 0 1px rgba(255, 255, 255, .35),
-        0 4px 8px rgba(80, 40, 10, .18);
-}
-
-/* 大鱼尺寸略不同 */
-.fish-1 {
-    width: 98px;
-    height: 36px;
-}
-
-.fish-2 {
-    width: 86px;
-    height: 32px;
-}
-
-/* 微型小鱼 */
-.mini-fish {
-    width: 54px;
-    height: 20px;
-    opacity: .68;
-}
-
-.mini-fish::before {
-    display: none;
-}
-
-.mini-fish::after {
-    content: "";
-    position: absolute;
-    left: -11px;
-    top: 4px;
-    width: 17px;
-    height: 13px;
-    background: currentColor;
-    clip-path: polygon(100% 50%, 0 0, 20% 50%, 0 100%);
-    opacity: .82;
-    animation: tailWave .7s ease-in-out infinite alternate;
-    transform-origin: right center;
-}
-
-.mini-fish .fish-tail,
-.mini-fish .fish-fin,
-.mini-fish .fish-eye,
-.mini-fish .fish-mark {
-    display: none;
-}
-
-/* 颜色差异 */
-.koi-orange {
-    background:
-        radial-gradient(circle at 30% 42%, rgba(255,255,255,.95) 0 18%, transparent 19%),
-        radial-gradient(circle at 54% 58%, rgba(239,68,68,.85) 0 13%, transparent 14%),
-        radial-gradient(circle at 68% 34%, rgba(249,115,22,.72) 0 16%, transparent 17%),
-        linear-gradient(90deg, #fff7ed 0%, #fed7aa 34%, #fb923c 70%, #ea580c 100%);
-}
-
-.koi-red {
-    background:
-        radial-gradient(circle at 34% 44%, rgba(255,255,255,.92) 0 17%, transparent 18%),
-        radial-gradient(circle at 56% 35%, rgba(220,38,38,.82) 0 15%, transparent 16%),
-        radial-gradient(circle at 72% 60%, rgba(127,29,29,.48) 0 13%, transparent 14%),
-        linear-gradient(90deg, #fff1f2 0%, #fecaca 32%, #ef4444 68%, #991b1b 100%);
-}
-
-.koi-gold {
-    color: #ca8a04;
-    background: linear-gradient(90deg, #fef3c7, #facc15, #ca8a04);
-}
-
-.koi-blue {
-    color: #0e7490;
-    background: linear-gradient(90deg, #ecfeff, #67e8f9, #0e7490);
-}
-
-/* 彩蛋：白鱼 */
-.koi-white {
-    color: #f8fafc;
-    background:
-        radial-gradient(circle at 70% 40%, rgba(148,163,184,.35) 0 10%, transparent 11%),
-        linear-gradient(90deg, #ffffff, #e0f2fe, #f8fafc);
-    box-shadow:
-        inset 6px 3px 8px rgba(255,255,255,.5),
-        inset -8px -6px 10px rgba(148,163,184,.22),
-        0 8px 14px rgba(20,80,90,.16);
-}
-/* Refined pond surface and turtle */
-#water-pond {
-    background:
-        radial-gradient(ellipse at 16% 22%, rgba(255, 255, 255, .12), transparent 24%),
-        radial-gradient(ellipse at 78% 18%, rgba(186, 230, 253, .12), transparent 28%),
-        radial-gradient(ellipse at 52% 84%, rgba(93, 156, 171, .10), transparent 36%),
-        linear-gradient(180deg, rgba(196, 220, 224, .18), rgba(121, 162, 173, .12) 44%, rgba(65, 115, 128, .08));
-}
-
-#water-pond::before,
-#water-pond::after {
-    content: "";
-    position: fixed;
-    inset: -12%;
+    inset: 0;
     pointer-events: none;
 }
 
-#water-pond::before {
+#pond-water::before {
     background:
-        repeating-radial-gradient(ellipse at 24% 22%, rgba(255, 255, 255, .055) 0 1px, transparent 2px 18px),
-        repeating-linear-gradient(118deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 38px);
-    filter: blur(.35px);
-    opacity: .22;
-    animation: waterCaustics 18s ease-in-out infinite alternate;
+        repeating-radial-gradient(ellipse at 5% 4%, transparent 0 19px, #f9ffe627 20px 21px, transparent 22px 32px),
+        repeating-radial-gradient(ellipse at 108% 110%, transparent 0 23px, #edfff919 24px 25px, transparent 27px 42px);
+    mask-image: radial-gradient(ellipse at 20% 0%, #000, transparent 74%);
 }
 
-#water-pond::after {
-    background:
-        radial-gradient(ellipse at 35% 45%, transparent 0 52%, rgba(255, 255, 255, .045) 53%, transparent 56%),
-        radial-gradient(ellipse at 70% 60%, transparent 0 50%, rgba(255, 255, 255, .04) 51%, transparent 54%);
-    opacity: .16;
-    animation: waterSwell 11s ease-in-out infinite alternate;
-}
-
-@keyframes waterCaustics {
-    from { transform: translate3d(-1.5%, -1%, 0) rotate(-1deg); }
-    to { transform: translate3d(1.6%, 1.2%, 0) rotate(1.4deg); }
-}
-
-@keyframes waterSwell {
-    from { transform: scale(1) translateY(-.6%); }
-    to { transform: scale(1.035) translateY(.8%); }
-}
-
-.pond-ripple {
-    z-index: 8;
-    width: 14px;
-    height: 8px;
-    border: 1px solid rgba(255, 255, 255, .28);
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(255, 255, 255, .07), transparent 62%);
-    box-shadow:
-        0 0 0 1px rgba(56, 189, 248, .12),
-        0 0 12px rgba(255, 255, 255, .08),
-        inset 0 0 8px rgba(255, 255, 255, .08);
-    opacity: var(--ripple-opacity, .24);
-    animation: pondRipple 2.05s cubic-bezier(.2, .55, .25, 1) var(--ripple-delay, 0ms) forwards;
-}
-
-@keyframes pondRipple {
-    0% {
-        width: 14px;
-        height: 8px;
-        opacity: var(--ripple-opacity, .26);
-        transform: translate(-50%, -50%) scale(1) rotate(-3deg);
-    }
-
-    72% {
-        opacity: calc(var(--ripple-opacity, .44) * .42);
-    }
-
-    100% {
-        width: var(--ripple-size, 120px);
-        height: calc(var(--ripple-size, 120px) * .42);
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(1.08) rotate(2deg);
-    }
-}
-
-.pond-fish {
-    z-index: 4;
-    will-change: transform;
-}
-
-.mini-fish {
+#pond-water::after {
     z-index: 7;
-    filter: drop-shadow(0 7px 12px rgba(20, 80, 90, .16));
+    border-radius: inherit;
+    box-shadow: inset 0 0 22px #456b4b21;
 }
 
-.fish-1,
-.fish-2 {
-    z-index: 5;
+#pond-water.is-feeding-fish {
+    cursor: crosshair;
 }
 
-.pond-turtle {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 6;
-    width: 72px;
-    height: 48px;
-    border-radius: 54% 46% 50% 50%;
-    transform-origin: 50% 50%;
-    background:
-        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .22) 0 12%, transparent 13%),
-        repeating-radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .2) 0 2px, transparent 3px 10px),
-        linear-gradient(45deg, transparent 45%, rgba(21, 76, 50, .22) 46% 48%, transparent 49%),
-        linear-gradient(-45deg, transparent 45%, rgba(21, 76, 50, .18) 46% 48%, transparent 49%),
-        radial-gradient(ellipse at 38% 30%, rgba(236, 252, 203, .36), transparent 28%),
-        linear-gradient(135deg, #9dbb68, #4f8750 46%, #214d35 100%);
-    box-shadow:
-        inset 7px 5px 12px rgba(255, 255, 255, .2),
-        inset -10px -9px 14px rgba(21, 76, 50, .38),
-        0 12px 22px rgba(20, 80, 90, .16);
-    opacity: .84;
-    filter: drop-shadow(0 9px 14px rgba(20, 80, 90, .16));
-    will-change: transform;
+@media (hover: hover) and (pointer: fine) {
+    #pond-water.is-netting-fish { cursor: none; }
 }
 
-.pond-turtle::before {
-    content: "";
-    position: absolute;
-    inset: 7px 12px;
-    border-radius: 50%;
-    border: 1px solid rgba(236, 252, 203, .42);
-    box-shadow: inset 0 0 0 7px rgba(20, 83, 45, .12), inset 0 0 18px rgba(236, 252, 203, .14);
+.pond-tools {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .28rem;
+    padding: .34rem .22rem 0;
 }
 
-.turtle-head {
-    position: absolute;
-    right: -13px;
-    top: 16px;
-    width: 19px;
-    height: 16px;
-    border-radius: 50% 55% 50% 45%;
-    background: #517d45;
-    box-shadow: inset -3px -2px 5px rgba(20, 83, 45, .32);
-}
-
-.turtle-head::after {
-    content: "";
-    position: absolute;
-    right: 4px;
-    top: 4px;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: rgba(20, 20, 20, .78);
-}
-
-.turtle-leg {
-    position: absolute;
-    width: 14px;
-    height: 9px;
-    border-radius: 75% 35% 70% 35%;
-    transform-origin: center center;
-    background: #416f3b;
-    opacity: .82;
-    animation: turtlePaddle 1.55s ease-in-out infinite alternate;
-}
-
-.leg-1 { left: 6px; top: 1px; transform: rotate(-28deg); transform-origin: 85% 70%; }
-.leg-2 { left: 6px; bottom: 1px; transform: rotate(28deg); transform-origin: 85% 30%; animation-delay: .45s; }
-.leg-3 { right: 9px; top: 1px; transform: rotate(24deg); transform-origin: 15% 70%; animation-delay: .22s; }
-.leg-4 { right: 9px; bottom: 1px; transform: rotate(-24deg); transform-origin: 15% 30%; animation-delay: .67s; }
-
-@keyframes turtlePaddle {
-    from { translate: 0 0; rotate: -7deg; }
-    55% { translate: -3px 1px; rotate: 8deg; }
-    to { translate: -1px 2px; rotate: -3deg; }
-}
-
-/* Refined pond tools */
-#fish-food-bag,
-#fish-net-tool {
-    transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
-}
-
-#fish-food-bag {
-    right: 2rem;
-    bottom: 2rem;
-    width: 4.45rem;
-    height: 5.15rem;
-    border: 1px solid rgba(146, 64, 14, .32);
-    border-radius: .9rem .9rem 1.15rem 1.15rem;
-    background:
-        radial-gradient(ellipse at 48% 18%, rgba(255, 255, 255, .58), transparent 18%),
-        radial-gradient(circle at 70% 62%, rgba(254, 243, 199, .5), transparent 18%),
-        linear-gradient(150deg, #fff7c2 0%, #fbbf24 46%, #d97706 72%, #7c2d12 100%);
-    box-shadow:
-        0 16px 32px rgba(90, 55, 16, .24),
-        inset 0 1px 0 rgba(255, 255, 255, .68),
-        inset 0 -16px 22px rgba(120, 53, 15, .18);
-}
-
-#fish-food-bag::before {
-    content: "";
-    left: 50%;
-    top: 53%;
-    width: 2.35rem;
-    height: 1.18rem;
-    border-radius: 62% 48% 48% 62%;
-    transform: translate(-50%, -50%);
-    background:
-        radial-gradient(circle at 80% 40%, #1c1917 0 5%, transparent 5.8%),
-        linear-gradient(90deg, #fed7aa 0%, #fb923c 48%, #c2410c 100%);
-    box-shadow:
-        -1.08rem 0 0 -.34rem #f97316,
-        inset 0 3px 5px rgba(255, 247, 237, .38),
-        inset 0 -4px 6px rgba(124, 45, 18, .24),
-        0 3px 8px rgba(120, 53, 15, .24);
-}
-
-#fish-food-bag::after {
-    left: 17%;
-    right: 17%;
-    top: .52rem;
-    height: .5rem;
-    border-radius: 999px;
-    background:
-        linear-gradient(90deg, rgba(120, 53, 15, .28), rgba(254, 243, 199, .58), rgba(120, 53, 15, .28));
-    box-shadow: 0 1.55rem 0 -.18rem rgba(255, 247, 237, .25);
-}
-
-#fish-food-bag.is-active {
-    transform: translateY(-7px) rotate(-3deg);
-    filter: saturate(1.06);
-    box-shadow:
-        0 22px 42px rgba(90, 55, 16, .3),
-        0 0 0 4px rgba(250, 204, 21, .22),
-        inset 0 1px 0 rgba(255, 255, 255, .68),
-        inset 0 -16px 22px rgba(120, 53, 15, .18);
-}
-
-#fish-net-tool {
-    position: fixed;
-    right: 7.15rem;
-    bottom: 2.18rem;
-    z-index: 20;
-    width: 4.7rem;
-    height: 4.7rem;
-    border: 0;
+.pond-tools button {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    padding: .2rem .64rem;
     background: transparent;
-    cursor: default;
-    pointer-events: auto;
-    transform: rotate(-11deg);
+    color: var(--home-ink);
+    cursor: pointer;
+    font: 600 .84rem/1.2 var(--font-prose);
+    transition: background-color .18s ease, border-color .18s ease;
 }
 
-#fish-net-tool::before {
-    content: "";
+.pond-tools button:hover,
+.pond-tools button[aria-pressed='true'] {
+    background: var(--home-tint);
+    border-color: var(--home-line);
+}
+
+.pond-tools button:focus-visible,
+.pond-catch-actions button:focus-visible {
+    outline: 2px solid var(--home-accent);
+    outline-offset: 2px;
+}
+
+.pond-tool-icon {
+    width: 1.45rem;
+    height: 1.45rem;
+    background: var(--pond-tool-image) center / contain no-repeat;
+}
+
+#fish-food-bag { --pond-tool-image: url('/pond-tools/fish-food.svg'); }
+#fish-net-tool { --pond-tool-image: url('/pond-tools/fish-net.svg'); }
+
+#pond-feeding-hint {
     position: absolute;
-    left: .15rem;
-    top: .05rem;
-    width: 3rem;
-    height: 2.4rem;
-    border: 2px solid rgba(71, 85, 105, .72);
-    border-radius: 50% 54% 48% 56%;
-    background:
-        repeating-linear-gradient(35deg, rgba(14, 116, 144, .26) 0 1px, transparent 1px 9px),
-        repeating-linear-gradient(126deg, rgba(14, 116, 144, .22) 0 1px, transparent 1px 9px),
-        radial-gradient(ellipse at 45% 35%, rgba(255, 255, 255, .55), rgba(186, 230, 253, .24) 44%, rgba(14, 116, 144, .1) 100%);
-    box-shadow:
-        inset 0 0 12px rgba(255, 255, 255, .42),
-        0 10px 20px rgba(20, 80, 90, .16);
-}
-
-#fish-net-tool::after {
-    content: "";
-    position: absolute;
-    left: 2.72rem;
-    top: 2.28rem;
-    width: 2.15rem;
-    height: .34rem;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #92400e, #f59e0b 46%, #78350f);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, .34),
-        0 8px 14px rgba(90, 55, 16, .18);
-    transform: rotate(48deg);
-    transform-origin: left center;
-}
-
-#fish-net-tool.is-active {
-    transform: translateY(-7px) rotate(-11deg);
-    filter: drop-shadow(0 10px 18px rgba(20, 80, 90, .2));
-}
-
-@media (max-width: 42rem) {
-    #fish-food-bag {
-        right: 1rem;
-        bottom: 1rem;
-        transform: scale(.88);
-        transform-origin: right bottom;
-    }
-
-    #fish-food-bag.is-active {
-        transform: translateY(-6px) rotate(-3deg) scale(.88);
-    }
-
-    #fish-net-tool {
-        right: 5.65rem;
-        bottom: 1.05rem;
-        transform: rotate(-11deg) scale(.86);
-        transform-origin: right bottom;
-    }
-
-    #fish-net-tool.is-active {
-        transform: translateY(-6px) rotate(-11deg) scale(.86);
-    }
-}
-
-/* Paper food bag and catching feedback */
-#fish-food-bag {
-    border-color: rgba(126, 72, 24, .42);
-    border-radius: .35rem .35rem .92rem .92rem;
-    clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
-    background:
-        linear-gradient(100deg, rgba(255, 255, 255, .18) 0 8%, transparent 8% 100%),
-        repeating-linear-gradient(8deg, rgba(120, 53, 15, .06) 0 1px, transparent 1px 7px),
-        linear-gradient(160deg, #f7c85a 0%, #e49a23 48%, #b45a12 100%);
-    box-shadow:
-        0 17px 30px rgba(92, 56, 20, .24),
-        inset 0 5px 0 rgba(255, 238, 162, .48),
-        inset 0 -18px 24px rgba(92, 42, 12, .18);
-}
-
-#fish-food-bag::before {
-    top: 58%;
-    width: 2.45rem;
-    height: 1.08rem;
-    background:
-        radial-gradient(circle at 80% 42%, #20130b 0 5%, transparent 6%),
-        linear-gradient(90deg, #ffd39a 0%, #f27f24 52%, #b93613 100%);
-    box-shadow:
-        -1rem .02rem 0 -.38rem #d94a1f,
-        .85rem .02rem 0 -.42rem #f2a23b,
-        inset 0 2px 4px rgba(255, 248, 220, .38),
-        inset 0 -4px 6px rgba(92, 42, 12, .24),
-        0 3px 8px rgba(92, 42, 12, .26);
-}
-
-#fish-food-bag::after {
-    left: 13%;
-    right: 13%;
-    top: .5rem;
-    height: .64rem;
-    border-radius: .22rem;
-    background:
-        linear-gradient(180deg, rgba(255, 245, 190, .62), rgba(133, 77, 14, .16)),
-        linear-gradient(90deg, rgba(92, 42, 12, .32), rgba(255, 238, 162, .36), rgba(92, 42, 12, .28));
-    box-shadow:
-        0 1.55rem 0 -.22rem rgba(255, 236, 153, .2),
-        0 3.8rem 0 -.28rem rgba(92, 42, 12, .1);
-}
-
-#fish-food-bag.is-active {
-    filter: saturate(1.12) contrast(1.03);
-}
-
-.pond-catch-toast {
-    position: fixed;
-    z-index: 24;
-    transform: translate(-50%, -115%);
-    padding: .42rem .72rem;
-    border: 1px solid rgba(13, 83, 100, .2);
-    border-radius: 999px;
-    background: rgba(255, 252, 235, .86);
-    color: #5f300c;
-    box-shadow: 0 12px 24px rgba(35, 90, 100, .16), inset 0 1px 0 rgba(255, 255, 255, .58);
-    font-size: .88rem;
-    font-weight: 700;
+    inset: .55rem auto auto .55rem;
+    z-index: 10;
+    max-width: calc(100% - 1.1rem);
+    padding: .28rem .54rem;
+    border: 1px solid #547c6a35;
+    border-radius: .38rem;
+    background: var(--home-surface);
+    color: var(--home-ink);
+    font: .76rem/1.45 var(--font-prose);
     pointer-events: none;
-    animation: catchToast 2.1s ease forwards;
 }
 
-@keyframes catchToast {
-    0% { opacity: 0; transform: translate(-50%, -70%) scale(.92); }
-    16% { opacity: 1; transform: translate(-50%, -115%) scale(1); }
-    74% { opacity: 1; }
-    100% { opacity: 0; transform: translate(-50%, -155%) scale(.98); }
-}
-/* Livelier pond ornaments and hand-held net */
-.pond-leaf {
-    width: 64px;
-    height: 34px;
-    border-radius: 74% 18% 68% 24% / 70% 24% 72% 28%;
-    background:
-        radial-gradient(ellipse at 30% 26%, rgba(255, 217, 130, .5), transparent 24%),
-        radial-gradient(ellipse at 64% 68%, rgba(83, 35, 9, .28), transparent 36%),
-        linear-gradient(88deg, transparent 48%, rgba(92, 41, 11, .58) 49% 51%, transparent 52%),
-        repeating-linear-gradient(24deg, transparent 0 8px, rgba(255, 232, 171, .18) 9px 10px),
-        linear-gradient(135deg, #d78320 0%, #a94710 48%, #6b2d0d 100%);
-    opacity: .78;
-    filter: drop-shadow(0 10px 12px rgba(22, 96, 108, .14));
-    transform-origin: 60% 50%;
+.pond-feeding-touch { display: none; }
+
+@media (pointer: coarse) {
+    .pond-feeding-mouse { display: none; }
+    .pond-feeding-touch { display: inline; }
 }
 
-.pond-leaf::before {
-    left: 10px;
-    right: 10px;
-    top: 49%;
-    height: 1.5px;
-    background: rgba(255, 235, 174, .5);
-    transform: rotate(-10deg);
-    box-shadow: 12px -5px 0 -1px rgba(255, 235, 174, .24), 19px 6px 0 -1px rgba(92, 41, 11, .18);
-}
-
-.pond-leaf::after {
-    right: -8px;
-    top: 15px;
-    width: 17px;
-    height: 4px;
-    background: linear-gradient(90deg, #7c2d12, #4b1d09);
-    transform: rotate(-22deg);
-}
-
-.leaf-1 { left: 16%; top: 29%; animation: leafDrift 21s ease-in-out infinite; }
-.leaf-2 { left: 74%; top: 41%; animation: leafDrift 27s ease-in-out infinite reverse; }
-.leaf-3 { left: 47%; top: 72%; animation: leafDrift 24s ease-in-out infinite; }
-
-@keyframes leafDrift {
-    0%, 100% { transform: translate(0, 0) rotate(-13deg) scale(1); }
-    24% { transform: translate(22px, -7px) rotate(9deg) scale(1.04); }
-    52% { transform: translate(37px, 18px) rotate(23deg) scale(.97); }
-    78% { transform: translate(-16px, 26px) rotate(-21deg) scale(1.02); }
+.pond-lotus,
+.pond-stones,
+.pond-turtle,
+.pond-fish,
+.fish-food-grain,
+.pond-ripple {
+    position: absolute;
+    pointer-events: none;
 }
 
 .pond-lotus {
-    position: fixed;
-    z-index: 2;
-    width: 108px;
-    height: 82px;
-    border-radius: 58% 42% 55% 45% / 45% 45% 55% 55%;
+    width: 73px;
+    height: 55px;
+    border-radius: 54% 48% 48% 56% / 50% 44% 58% 53%;
     background:
-        radial-gradient(circle at 54% 48%, rgba(116, 64, 28, .24) 0 4%, transparent 5%),
-        conic-gradient(from 26deg at 54% 50%, rgba(28, 85, 55, .36), transparent 10deg 34deg, rgba(28, 85, 55, .28) 46deg, transparent 68deg 84deg, rgba(28, 85, 55, .34) 96deg, transparent 118deg 138deg, rgba(28, 85, 55, .28) 150deg, transparent 172deg 196deg, rgba(28, 85, 55, .33) 214deg, transparent 236deg 262deg, rgba(28, 85, 55, .26) 282deg, transparent 306deg 330deg, rgba(28, 85, 55, .34) 350deg),
-        radial-gradient(ellipse at 43% 36%, rgba(225, 246, 190, .45), transparent 34%),
-        linear-gradient(140deg, #89b85f, #4f8b51 58%, #2f6640);
-    box-shadow:
-        inset 8px 8px 18px rgba(230, 250, 190, .25),
-        inset -14px -10px 20px rgba(30, 80, 52, .36),
-        0 16px 26px rgba(22, 96, 108, .14);
-    opacity: .58;
-    pointer-events: none;
-    animation: lotusFloat 32s ease-in-out infinite;
+        conic-gradient(from 25deg at 52% 53%, transparent 0 6deg, #44654b47 8deg 10deg, transparent 12deg 54deg, #44654b43 57deg 60deg, transparent 64deg 107deg, #31584655 110deg 114deg, transparent 118deg 166deg, #3158464d 170deg 174deg, transparent 178deg 227deg, #3f674e38 230deg 233deg, transparent 236deg 280deg, #46664c4f 283deg 287deg, transparent 290deg 360deg),
+        radial-gradient(ellipse at 30% 22%, #c1d7a3, transparent 63%),
+        linear-gradient(138deg, #90b27e, #59896a 70%, #547d62);
+    box-shadow: inset 0 0 0 1px #365b4330, 0 5px 8px #204a3e36;
+    animation: pond-lotus-float 17s ease-in-out infinite;
 }
 
 .pond-lotus::after {
-    content: "";
+    content: '';
     position: absolute;
-    right: 7px;
-    bottom: 22px;
-    width: 28px;
-    height: 26px;
-    clip-path: polygon(100% 50%, 0 0, 26% 50%, 0 100%);
-    background: rgba(174, 220, 137, .82);
-    transform: rotate(-16deg);
+    inset: 39% -1px 32% 52%;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    background: var(--pad-notch, #b8d2b5);
 }
 
-.lotus-1 { left: 8%; top: 63%; transform: rotate(-10deg) scale(.86); }
-.lotus-2 { right: 11%; top: 58%; transform: rotate(18deg) scale(.72); animation-delay: -11s; }
+.lotus-1 { top: 11%; left: 9%; rotate: -24deg; }
+.lotus-2 { bottom: 10%; left: 13%; rotate: 139deg; scale: .75; animation-delay: -8s; }
 
-@keyframes lotusFloat {
-    0%, 100% { translate: 0 0; rotate: -3deg; }
-    35% { translate: 20px -12px; rotate: 5deg; }
-    70% { translate: -12px 16px; rotate: -8deg; }
+@keyframes pond-lotus-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 4px -2px; }
 }
 
-body.is-netting-fish {
-    cursor: none;
-}
-
-#fish-net-tool.is-active {
-    opacity: .38;
-    transform: translateY(2px) rotate(-11deg) scale(.88);
-}
-
-#fish-net-cursor {
-    position: fixed;
-    left: -120px;
-    top: -120px;
-    z-index: 26;
-    width: 5.4rem;
-    height: 5.4rem;
-    pointer-events: none;
-    transform: translate(-42%, -42%) rotate(-15deg);
-    filter: drop-shadow(0 14px 18px rgba(20, 80, 90, .2));
-}
-
-#fish-net-cursor[hidden] {
-    display: none !important;
-}
-
-#fish-net-cursor::before,
-#fish-net-cursor::after {
-    content: "";
-    position: absolute;
-}
-
-#fish-net-cursor::before {
-    left: .12rem;
-    top: .05rem;
-    width: 3.55rem;
-    height: 2.85rem;
-    border: 2px solid rgba(63, 82, 100, .74);
-    border-radius: 50% 54% 48% 56%;
+.pond-stones {
+    left: 80%;
+    top: 79%;
+    width: 75px;
+    height: 40px;
+    transform: translate(-50%, -50%) rotate(-14deg);
     background:
-        repeating-linear-gradient(35deg, rgba(14, 116, 144, .32) 0 1px, transparent 1px 8px),
-        repeating-linear-gradient(126deg, rgba(14, 116, 144, .26) 0 1px, transparent 1px 8px),
-        radial-gradient(ellipse at 45% 35%, rgba(255, 255, 255, .62), rgba(186, 230, 253, .28) 46%, rgba(14, 116, 144, .12) 100%);
-    box-shadow: inset 0 0 14px rgba(255, 255, 255, .5);
+        radial-gradient(ellipse 19px 10px at 35% 72%, #b4bba140 96%, transparent),
+        radial-gradient(ellipse 16px 9px at 66% 30%, #c1cab168 96%, transparent),
+        radial-gradient(ellipse 13px 7px at 81% 73%, #5c827751 96%, transparent);
 }
 
-#fish-net-cursor::after {
-    left: 3.12rem;
-    top: 2.62rem;
-    width: 2.6rem;
-    height: .38rem;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #8b3f10, #eba43b 48%, #6f2f0c);
-    transform: rotate(48deg);
-    transform-origin: left center;
-}
-
-#fish-food-bag {
-    width: 5.05rem;
-    height: 4.65rem;
-    border: 1px solid rgba(128, 68, 22, .34);
-    border-radius: 30% 30% 18% 18% / 22% 22% 20% 20%;
-    clip-path: none;
-    background:
-        radial-gradient(ellipse at 46% 20%, rgba(255, 249, 223, .66), transparent 21%),
-        radial-gradient(ellipse at 32% 50%, rgba(255, 255, 255, .18), transparent 30%),
-        radial-gradient(ellipse at 70% 68%, rgba(106, 50, 14, .24), transparent 34%),
-        linear-gradient(145deg, #fee08a 0%, #d79328 52%, #93510f 100%);
-    box-shadow:
-        0 16px 30px rgba(92, 56, 20, .22),
-        inset 10px 7px 14px rgba(255, 246, 206, .42),
-        inset -12px -10px 18px rgba(89, 39, 11, .24);
-}
-
-#fish-food-bag::before {
-    top: 54%;
-    width: 2.28rem;
-    height: 1.05rem;
-    border-radius: 62% 46% 46% 62%;
-    background:
-        radial-gradient(circle at 80% 42%, #20130b 0 5%, transparent 6%),
-        linear-gradient(90deg, #ffd59a 0%, #ef8425 52%, #bd4613 100%);
-    box-shadow:
-        -1rem 0 0 -.38rem #d34c1e,
-        .86rem .02rem 0 -.43rem #f0a13b,
-        inset 0 2px 4px rgba(255, 248, 220, .38),
-        inset 0 -4px 6px rgba(92, 42, 12, .24),
-        0 3px 8px rgba(92, 42, 12, .24);
-}
-
-#fish-food-bag::after {
-    left: 11%;
-    right: 11%;
-    top: .22rem;
-    height: 1.2rem;
-    border-radius: 55% 45% 40% 50%;
-    background:
-        radial-gradient(ellipse at 23% 32%, rgba(255, 249, 223, .72), transparent 34%),
-        linear-gradient(90deg, #fff1b9, #e7b057 48%, #b06417);
-    box-shadow:
-        0 .88rem 0 -.42rem #b91c1c,
-        .92rem .83rem 0 -.48rem #c21f1f,
-        -.92rem .83rem 0 -.48rem #b91c1c,
-        0 1.15rem 0 -.53rem rgba(115, 29, 22, .85);
-}
-
-
-/* Catch result appears only after a successful net click */
-.pond-catch-result {
-    position: fixed;
-    z-index: 26;
-    display: grid;
-    justify-items: center;
-    gap: .65rem;
-    pointer-events: auto;
-    opacity: 0;
-    transform: translate(-50%, -50%) translateY(.5rem) scale(.94);
-    transition: opacity .22s ease, transform .22s ease;
-}
-
-.pond-catch-result.is-ready {
-    opacity: 1;
-    transform: translate(-50%, -50%) translateY(0) scale(1);
-}
-
-.pond-catch-result.is-dismissed {
-    opacity: 0;
-    transform: translate(-50%, -50%) translateY(.35rem) scale(.96);
-}
-
-.pond-caught-net {
-    position: relative;
-    width: 10.4rem;
-    height: 7.65rem;
-    filter: drop-shadow(0 18px 20px rgba(35, 77, 86, .16));
-    animation: pondCaughtNet 3.8s ease-in-out infinite;
-}
-
-.pond-caught-handle {
-    position: absolute;
-    top: .32rem;
-    right: .35rem;
-    width: 7.45rem;
-    height: .24rem;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(86, 55, 31, .22), rgba(80, 50, 28, .76));
-    transform: rotate(-33deg);
-    transform-origin: right center;
-}
-
-.pond-caught-rim,
-.pond-caught-mesh {
-    position: absolute;
-    left: 1rem;
-    bottom: .46rem;
-    width: 6.72rem;
-    height: 5.18rem;
-    border-radius: 52% 48% 58% 42%;
-    transform: rotate(-9deg);
-}
-
-.pond-caught-rim {
-    border: .28rem solid rgba(92, 68, 45, .72);
-    box-shadow: inset 0 0 18px rgba(79, 116, 126, .18), 0 10px 20px rgba(80, 55, 34, .16);
-}
-
-.pond-caught-mesh {
-    overflow: hidden;
-    background:
-        repeating-linear-gradient(38deg, rgba(255, 255, 255, .45) 0 1px, transparent 1px .62rem),
-        repeating-linear-gradient(-38deg, rgba(255, 255, 255, .34) 0 1px, transparent 1px .62rem),
-        radial-gradient(ellipse at 50% 72%, rgba(113, 171, 186, .26), rgba(255, 255, 255, .12) 62%, transparent 66%);
-    opacity: .86;
-}
-
-.pond-caught-fish {
-    position: absolute;
-    z-index: 2;
-    width: 1.72rem;
-    height: .72rem;
-    border-radius: 999px 68% 68% 999px;
-    background: linear-gradient(90deg, #fff4c4, #f2a55e 58%, #c86b42);
-    box-shadow: inset .18rem .12rem .2rem rgba(255, 255, 255, .34), 0 .1rem .2rem rgba(48, 33, 22, .16);
-    animation: pondCaughtFish 1.45s ease-in-out infinite;
-}
-
-.pond-caught-fish::before {
-    content: "";
-    position: absolute;
-    right: -.44rem;
-    top: .11rem;
-    border-left: .55rem solid #c86b42;
-    border-top: .25rem solid transparent;
-    border-bottom: .25rem solid transparent;
-}
-
-.pond-caught-fish::after {
-    content: "";
-    position: absolute;
-    left: .28rem;
-    top: .22rem;
-    width: .12rem;
-    height: .12rem;
-    border-radius: 50%;
-    background: rgba(50, 33, 22, .78);
-}
-
-.pond-caught-fish.fish-a { left: 2.35rem; bottom: 2.45rem; }
-.pond-caught-fish.fish-b { left: 4.25rem; bottom: 3.55rem; scale: .84; rotate: -12deg; animation-delay: -.42s; }
-.pond-caught-fish.fish-c { left: 3.55rem; bottom: 1.65rem; scale: .72; rotate: 14deg; animation-delay: -.8s; }
-
-.pond-catch-actions {
-    display: inline-flex;
-    gap: .46rem;
-    padding: .22rem;
-    border: 1px solid rgba(120, 82, 48, .2);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .82);
-    box-shadow: 0 12px 24px rgba(35, 90, 100, .16), inset 0 1px 0 rgba(255, 255, 255, .58);
-}
-
-.pond-catch-actions button {
-    min-width: 3.4rem;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: #173044;
-    cursor: pointer;
-    font: inherit;
-    font-size: .86rem;
-    font-weight: 760;
-    line-height: 1;
-    padding: .5rem .78rem;
-    transition: background .18s ease, transform .18s ease;
-}
-
-.pond-catch-actions button:hover,
-.pond-catch-actions button:focus-visible {
-    background: rgba(143, 96, 48, .14);
-    outline: none;
-}
-
-.pond-catch-actions button:active {
-    transform: translateY(1px) scale(.98);
-}
-
-@keyframes pondCaughtNet {
-    0%, 100% { transform: translateY(.16rem) rotate(-1deg); }
-    50% { transform: translateY(-.48rem) rotate(2deg); }
-}
-
-@keyframes pondCaughtFish {
-    0%, 100% { transform: translateX(0) rotate(0deg); }
-    45% { transform: translateX(.2rem) rotate(5deg); }
-    70% { transform: translateX(-.1rem) rotate(-4deg); }
-}
-
-@media (max-width: 42rem) {
-    .pond-catch-result {
-        scale: .88;
-    }
-}
-
-/* Use canvas leaves instead of DOM leaves */
-.pond-leaf {
-    display: none !important;
-}
-
-/* Polished fish food bag and lotus stems */
-#fish-food-bag {
-    width: 5.15rem;
-    height: 4.9rem;
-    border: 1px solid rgba(95, 61, 35, .28);
-    border-radius: 34% 34% 20% 20% / 24% 24% 19% 19%;
-    clip-path: polygon(10% 4%, 90% 4%, 98% 94%, 82% 100%, 18% 100%, 2% 94%);
-    background:
-        radial-gradient(ellipse at 34% 16%, rgba(255, 250, 224, .74), transparent 20%),
-        radial-gradient(ellipse at 72% 82%, rgba(88, 47, 24, .22), transparent 34%),
-        linear-gradient(112deg, transparent 0 12%, rgba(255, 255, 255, .16) 13% 18%, transparent 19% 100%),
-        repeating-linear-gradient(88deg, rgba(92, 55, 24, .055) 0 1px, transparent 1px 8px),
-        linear-gradient(150deg, #f3d58a 0%, #d79a42 48%, #8f5b26 100%);
-    box-shadow:
-        0 16px 28px rgba(71, 79, 83, .14),
-        0 7px 18px rgba(90, 57, 28, .16),
-        inset 9px 7px 15px rgba(255, 246, 206, .34),
-        inset -12px -13px 18px rgba(83, 48, 24, .26);
-    filter: saturate(.9) contrast(.98);
-}
-
-#fish-food-bag::before {
-    content: "";
-    left: 50%;
-    top: 58%;
-    width: 2.7rem;
-    height: 1.28rem;
-    border-radius: 58% 44% 44% 58% / 54% 46% 46% 54%;
-    background:
-        radial-gradient(circle at 78% 42%, #2b2118 0 4%, transparent 4.8%),
-        radial-gradient(circle at 34% 45%, rgba(255, 245, 215, .95) 0 18%, transparent 19%),
-        radial-gradient(circle at 54% 58%, rgba(185, 56, 31, .72) 0 13%, transparent 14%),
-        linear-gradient(90deg, #fff0c8 0%, #e99238 50%, #aa5427 100%);
-    box-shadow:
-        -1.05rem .02rem 0 -.42rem #c75c32,
-        .95rem .03rem 0 -.48rem #d9a050,
-        inset 0 2px 4px rgba(255, 251, 232, .42),
-        inset 0 -5px 7px rgba(83, 48, 24, .22),
-        0 4px 9px rgba(83, 48, 24, .18);
-    transform: translate(-50%, -50%) rotate(-5deg);
-}
-
-#fish-food-bag::after {
-    content: "";
-    left: 12%;
-    right: 12%;
-    top: .22rem;
-    height: 1.34rem;
-    border-radius: 58% 42% 42% 58% / 48% 52% 38% 44%;
-    background:
-        radial-gradient(ellipse at 28% 30%, rgba(255, 251, 224, .76), transparent 34%),
-        linear-gradient(90deg, rgba(104, 61, 28, .34), transparent 18% 82%, rgba(104, 61, 28, .28)),
-        linear-gradient(180deg, #f8dfa1, #c88a38 72%, #8b5527);
-    box-shadow:
-        0 .94rem 0 -.48rem rgba(113, 35, 27, .88),
-        .86rem .92rem 0 -.54rem rgba(151, 50, 36, .82),
-        -.86rem .92rem 0 -.54rem rgba(151, 50, 36, .82),
-        0 1.18rem 0 -.58rem rgba(80, 43, 28, .76),
-        inset 0 2px 0 rgba(255, 248, 214, .5);
-}
-
-.pond-lotus::before {
-    content: "";
-    position: absolute;
-    left: 48%;
-    top: 49%;
-    width: 118px;
-    height: 7px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, rgba(47, 102, 64, .50), rgba(61, 123, 76, .28) 52%, rgba(61, 123, 76, 0));
-    box-shadow: inset 0 1px 0 rgba(216, 239, 174, .22);
-    opacity: .58;
-    transform: translate(-8px, -50%) rotate(18deg);
-    transform-origin: left center;
-}
-
-.lotus-2::before {
-    width: 104px;
-    transform: translate(-10px, -50%) rotate(-24deg);
-}
-
-/* More detailed turtle, including a quiet rest pose */
+.pond-fish,
 .pond-turtle {
-    width: 78px;
-    height: 52px;
-    border-radius: 56% 44% 52% 48% / 48% 46% 54% 52%;
-    background:
-        radial-gradient(circle at 50% 42%, rgba(242, 252, 212, .26) 0 10%, transparent 11%),
-        repeating-radial-gradient(ellipse at 50% 50%, rgba(242, 252, 212, .16) 0 2px, transparent 3px 11px),
-        conic-gradient(from 20deg at 50% 52%, rgba(28, 82, 47, .34), transparent 22deg 48deg, rgba(28, 82, 47, .28) 66deg, transparent 90deg 124deg, rgba(28, 82, 47, .32) 146deg, transparent 172deg 210deg, rgba(28, 82, 47, .28) 236deg, transparent 262deg 304deg, rgba(28, 82, 47, .34) 326deg),
-        radial-gradient(ellipse at 38% 28%, rgba(230, 250, 190, .38), transparent 28%),
-        linear-gradient(135deg, #a8bd6f, #557f4d 48%, #254a34 100%);
-    box-shadow:
-        inset 8px 6px 13px rgba(235, 249, 200, .24),
-        inset -12px -10px 18px rgba(22, 70, 45, .40),
-        0 12px 22px rgba(35, 86, 92, .16);
-    filter: saturate(.92) drop-shadow(0 9px 14px rgba(35, 86, 92, .14));
+    inset: 0 auto auto 0;
+    will-change: transform;
 }
 
-.pond-turtle::before {
-    inset: 8px 13px;
-    border: 1px solid rgba(226, 246, 190, .48);
+.pond-fish {
+    z-index: 3;
+    width: 78px;
+    height: 26px;
+    border-radius: 64% 49% 54% 60%;
     background:
-        linear-gradient(35deg, transparent 46%, rgba(33, 89, 54, .20) 47% 50%, transparent 51%),
-        linear-gradient(-35deg, transparent 46%, rgba(33, 89, 54, .16) 47% 50%, transparent 51%);
-    box-shadow:
-        inset 0 0 0 7px rgba(20, 83, 45, .10),
-        inset 0 0 18px rgba(236, 252, 203, .16);
+        radial-gradient(ellipse at 67% 20%, var(--koi-mark) 0 14%, transparent 16%),
+        radial-gradient(ellipse at 33% 76%, var(--koi-mark) 0 14%, transparent 16%),
+        linear-gradient(155deg, #fff9df 8%, #f2dfb7 50%, #bf9a70 106%);
+    filter: drop-shadow(0 3px 2px #264b3938);
+    color: var(--koi-mark);
+}
+
+.koi-orange { --koi-mark: #cb693f; }
+.koi-red { --koi-mark: #ad4936; }
+.fish-2 { width: 70px; height: 24px; }
+
+.fish-tail,
+.fish-fin,
+.fish-eye,
+.fish-mark {
+    position: absolute;
+}
+
+.fish-tail,
+.mini-fish::after {
+    top: 8%;
+    left: -21%;
+    width: 33%;
+    height: 85%;
+    clip-path: polygon(100% 50%, 0 0, 24% 49%, 0 100%);
+    background: linear-gradient(90deg, #f4e6ba8c, currentColor 72%);
+    transform-origin: right center;
+    animation: pond-tail-wave .7s ease-in-out infinite alternate;
+}
+
+.fish-fin {
+    left: 48%;
+    width: 24%;
+    height: 41%;
+    border-radius: 74% 25% 71% 29%;
+    background: #ead9aabf;
+}
+
+.fish-fin.top { top: -19%; rotate: 25deg; }
+.fish-fin.side { bottom: -17%; rotate: -38deg; }
+
+.fish-eye {
+    right: 12%;
+    top: 33%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #372c23;
+    box-shadow: 0 0 0 1px #fff9df93;
+}
+
+.fish-mark { border-radius: 67% 42% 58% 41%; background: currentColor; opacity: .72; }
+.mark-1 { left: 30%; top: 20%; width: 23%; height: 36%; rotate: -18deg; }
+.mark-2 { left: 66%; top: 57%; width: 18%; height: 29%; rotate: 19deg; }
+
+.mini-fish {
+    width: 42px;
+    height: 16px;
+    background: linear-gradient(160deg, #f8efd2, currentColor 75%);
+}
+
+.mini-fish::after { content: ''; position: absolute; }
+.koi-white { color: #e9efdc; }
+.koi-gold { color: #ae803b; }
+.koi-blue { color: #559691; }
+
+@keyframes pond-tail-wave {
+    from { transform: rotate(-9deg) scaleY(.94); }
+    to { transform: rotate(10deg) scaleY(1.06); }
+}
+
+.pond-turtle {
+    z-index: 4;
+    width: 59px;
+    height: 41px;
+    border-radius: 55% 45% 48% 52%;
+    background:
+        repeating-radial-gradient(ellipse at 48% 51%, transparent 0 4px, #dddea74d 5px 5.5px, transparent 6px 9px),
+        radial-gradient(ellipse at 30% 20%, #acc280, #57774f 69%, #395940);
+    box-shadow: inset 0 0 0 1px #314c43a1, 0 4px 5px #2845363b;
+}
+
+.turtle-head,
+.turtle-leg {
+    position: absolute;
+    border-radius: 56% 64% 52% 50%;
+    background: #648759;
 }
 
 .turtle-head {
-    right: -15px;
-    top: 17px;
-    width: 21px;
-    height: 18px;
-    background:
-        radial-gradient(circle at 76% 38%, rgba(20, 20, 20, .86) 0 7%, transparent 8%),
-        radial-gradient(circle at 48% 28%, rgba(229, 245, 190, .30), transparent 28%),
-        linear-gradient(135deg, #6f9658, #456f3e 70%);
-    box-shadow: inset -4px -3px 6px rgba(20, 83, 45, .34);
+    right: -10px;
+    top: 14px;
+    width: 14px;
+    height: 13px;
+    box-shadow: inset 0 2px 4px #c7d7a277;
 }
 
 .turtle-head::after {
-    right: 4px;
-    top: 5px;
-    width: 3.5px;
-    height: 3.5px;
-    background: rgba(12, 20, 16, .86);
-    box-shadow: -5px 1px 0 -1px rgba(12, 20, 16, .55);
+    content: '';
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #1e3e31;
 }
 
-.pond-turtle.is-resting {
-    z-index: 22;
-    filter: saturate(.85) drop-shadow(0 11px 13px rgba(42, 78, 86, .18));
+.turtle-leg {
+    width: 11px;
+    height: 7px;
+    animation: pond-paddle 1.45s ease-in-out infinite alternate;
 }
 
-.pond-turtle.is-resting .turtle-leg {
-    animation-duration: 3s;
-    opacity: .58;
-}
-/* Abstract pouch inspired by bright aquarium fish-food packaging. */
-#fish-food-bag {
-    width: 5.35rem;
-    height: 6.05rem;
-    overflow: hidden;
-    border: 1px solid rgba(5, 76, 135, 0.36);
-    border-radius: 0.9rem 0.9rem 0.55rem 0.55rem;
-    clip-path: polygon(7% 0, 93% 0, 100% 94%, 86% 100%, 14% 100%, 0 94%);
-    background:
-        radial-gradient(circle at 73% 48%, #ffb21f 0 9%, #ff7a0a 10% 14%, transparent 15%),
-        radial-gradient(circle at 76% 45%, rgba(255, 255, 255, 0.95) 0 1.5%, transparent 1.8%),
-        linear-gradient(180deg, #075eaa 0 22%, transparent 22%),
-        linear-gradient(0deg, #054a99 0 17%, transparent 17%),
-        radial-gradient(ellipse at 50% 51%, rgba(255, 255, 255, 0.96) 0 28%, transparent 29%),
-        linear-gradient(180deg, #76e1df 22%, #2fbccc 64%, #0c87b7 83%);
-    box-shadow:
-        inset 0 0.2rem 0 rgba(255, 255, 255, 0.28),
-        inset 0 -0.32rem 0 rgba(3, 58, 127, 0.2),
-        0 0.45rem 1rem rgba(3, 72, 115, 0.18);
+.leg-1 { left: 8px; top: 0; rotate: 30deg; }
+.leg-2 { left: 8px; bottom: -1px; rotate: -30deg; animation-delay: .55s; }
+.leg-3 { right: 7px; top: -1px; rotate: -32deg; animation-delay: .22s; }
+.leg-4 { right: 7px; bottom: -1px; rotate: 32deg; animation-delay: .67s; }
+
+.pond-turtle.is-resting .turtle-leg { animation-duration: 3s; }
+
+@keyframes pond-paddle {
+    from { translate: 0 0; }
+    to { translate: -4px 0; }
 }
 
-#fish-food-bag::before {
-    content: "Fish\A Food";
-    left: 50%;
-    top: 47%;
-    width: 3.7rem;
-    height: 2.2rem;
-    display: grid;
-    place-items: center;
-    white-space: pre;
-    border-radius: 52% 46% 50% 44% / 48% 52% 42% 55%;
-    background: #fffaf0;
-    color: #0750a4;
-    font-size: 0.9rem;
-    font-weight: 900;
-    line-height: 0.82;
-    letter-spacing: 0;
-    text-align: center;
-    text-shadow: 0.04rem 0.04rem 0 rgba(255, 255, 255, 0.8);
-    transform: translate(-50%, -50%) rotate(-4deg);
-    box-shadow:
-        0.3rem 0.24rem 0 #ff7a0a,
-        0 0 0 0.16rem rgba(255, 255, 255, 0.72),
-        0 0.45rem 0.85rem rgba(0, 60, 120, 0.22);
+.fish-food-grain {
+    inset: 0 auto auto 0;
+    z-index: 6;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #935d31;
+    box-shadow: 0 0 0 1px #fff3d775;
 }
 
-#fish-food-bag::after {
-    content: "";
-    left: 50%;
-    right: auto;
-    top: auto;
-    bottom: 0.58rem;
-    width: 3.65rem;
-    height: 0.82rem;
-    border-radius: 999px;
-    background:
-        radial-gradient(circle at 12% 48%, #9a5a1f 0 8%, transparent 9%),
-        radial-gradient(circle at 25% 45%, #dc7a16 0 8%, transparent 9%),
-        radial-gradient(circle at 39% 55%, #667a2d 0 8%, transparent 9%),
-        radial-gradient(circle at 52% 48%, #c45c1c 0 8%, transparent 9%),
-        radial-gradient(circle at 65% 56%, #b8802c 0 8%, transparent 9%),
-        radial-gradient(circle at 80% 47%, #6f7e31 0 8%, transparent 9%),
-        linear-gradient(180deg, #fff6df, #f3cd85);
-    transform: translateX(-50%);
-    box-shadow:
-        0 0 0 0.12rem rgba(255, 255, 255, 0.95),
-        0 0.18rem 0.42rem rgba(5, 58, 95, 0.22);
-}
-/* Roomier abstract fish-food pouch: smaller, cleaner, no pasted-image detail. */
-#fish-food-bag {
-    width: 4.45rem;
-    height: 5.05rem;
-    border-radius: 0.78rem 0.78rem 0.5rem 0.5rem;
-    clip-path: polygon(9% 0, 91% 0, 99% 92%, 84% 100%, 16% 100%, 1% 92%);
-    background:
-        radial-gradient(ellipse at 54% 50%, rgba(255, 255, 255, 0.98) 0 25%, transparent 26%),
-        radial-gradient(ellipse at 68% 50%, #ff8a12 0 10%, transparent 11%),
-        radial-gradient(circle at 71% 47%, rgba(255, 255, 255, 0.96) 0 1.7%, transparent 2%),
-        linear-gradient(180deg, #075ca8 0 23%, transparent 23%),
-        linear-gradient(0deg, #05488f 0 18%, transparent 18%),
-        linear-gradient(180deg, #69d8d6 23%, #20adbf 67%, #0b7faf 83%);
-    box-shadow:
-        inset 0 0.18rem 0 rgba(255, 255, 255, 0.25),
-        inset 0 -0.24rem 0 rgba(3, 55, 118, 0.2),
-        0 0.32rem 0.72rem rgba(3, 72, 115, 0.16);
+.pond-ripple {
+    z-index: 5;
+    width: 10px;
+    height: 7px;
+    border: 1px solid #faffed;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #3c7b722b;
+    transform: translate(-50%, -50%) scale(1);
+    animation: pond-water-ripple 1.45s ease-out var(--ripple-delay, 0ms) both;
 }
 
-#fish-food-bag::before {
-    content: "";
-    left: 50%;
-    top: 47%;
-    width: 2.78rem;
-    height: 1.5rem;
-    border-radius: 999px;
-    background:
-        radial-gradient(ellipse at 70% 50%, #ff8a12 0 24%, transparent 25%),
-        linear-gradient(180deg, transparent 0 56%, #0750a4 57% 67%, transparent 68%),
-        #fffaf0;
-    transform: translate(-50%, -50%) rotate(-3deg);
-    box-shadow:
-        0.18rem 0.16rem 0 rgba(255, 126, 10, 0.9),
-        0 0 0 0.12rem rgba(255, 255, 255, 0.78),
-        0 0.3rem 0.55rem rgba(0, 60, 120, 0.18);
-}
-
-#fish-food-bag::after {
-    left: 50%;
-    bottom: 0.54rem;
-    width: 2.9rem;
-    height: 0.66rem;
-    border-radius: 999px;
-    background:
-        radial-gradient(circle at 15% 50%, #9a5a1f 0 9%, transparent 10%),
-        radial-gradient(circle at 31% 46%, #db7a16 0 9%, transparent 10%),
-        radial-gradient(circle at 48% 55%, #667a2d 0 9%, transparent 10%),
-        radial-gradient(circle at 65% 48%, #b85f1d 0 9%, transparent 10%),
-        radial-gradient(circle at 82% 54%, #778238 0 9%, transparent 10%),
-        linear-gradient(180deg, #fff8e5, #efca83);
-    box-shadow:
-        0 0 0 0.1rem rgba(255, 255, 255, 0.95),
-        0 0.14rem 0.28rem rgba(5, 58, 95, 0.2);
-}
-/* Clean vector pouch icon, replacing the overstuffed CSS label. */
-#fish-food-bag {
-    width: 4.05rem;
-    height: 4.85rem;
-    overflow: visible;
-    border: 0;
-    border-radius: 0;
-    clip-path: none;
-    background-color: transparent;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 116'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='9' x2='0' y2='108' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2373e3df'/%3E%3Cstop offset='.62' stop-color='%2328b8c6'/%3E%3Cstop offset='1' stop-color='%230b83b2'/%3E%3C/linearGradient%3E%3Cfilter id='s' x='-20%25' y='-20%25' width='140%25' height='145%25'%3E%3CfeDropShadow dx='0' dy='5' stdDeviation='4' flood-color='%23034872' flood-opacity='.22'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23s)'%3E%3Cpath d='M21 8Q21 4 26 4h44q5 0 5 4l6 92q.4 6-5.4 8.5-8.8 3.8-27.6 3.8t-27.6-3.8Q14.6 106 15 100Z' fill='url(%23b)' stroke='%2307427e' stroke-width='2.3'/%3E%3Cpath d='M21 8Q21 4 26 4h44q5 0 5 4l1.5 23h-57Z' fill='%23075fa8'/%3E%3Cpath d='M16.2 91.5h63.6l1 8.5q.7 6-5.2 8.5-8.8 3.8-27.6 3.8t-27.6-3.8q-5.9-2.5-5.2-8.5Z' fill='%23064b8f'/%3E%3Cpath d='M26 39c5.8-7.2 17-10.2 29.5-7.8 11.6 2.2 19.6 8.4 20.4 16.1.9 8.6-7.6 15.8-20.7 17.6-13.2 1.8-26.8-2.7-31.4-10.4-2.7-4.6-2-10.5 2.2-15.5Z' fill='%23fff9e9' stroke='%23d9f6f2' stroke-width='2'/%3E%3Cpath d='M35 51c7.4 3.7 19.4 3.6 27.4-.2' fill='none' stroke='%23085c9f' stroke-width='4.4' stroke-linecap='round'/%3E%3Cpath d='M57 44c8.4-.4 15 3.5 15.5 8.2-4.2 3.6-11.8 4.8-19 2.6-6.5-2-9.4-5.6-6.3-8.1 2.1-1.7 5.8-2.5 9.8-2.7Z' fill='%23ff8a12'/%3E%3Ccircle cx='35' cy='85' r='5.5' fill='%23a7662b'/%3E%3Ccircle cx='48' cy='85' r='4.6' fill='%23d98225'/%3E%3Ccircle cx='60' cy='85' r='4.2' fill='%2379873d'/%3E%3Ccircle cx='72' cy='85' r='5.1' fill='%23b36f28'/%3E%3Cpath d='M28 77h48q5 0 5 5v6q0 5-5 5H28q-5 0-5-5v-6q0-5 5-5Z' fill='none' stroke='%23fff8dd' stroke-width='5' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    box-shadow: none;
-}
-
-#fish-food-bag::before,
-#fish-food-bag::after {
-    content: none;
-}
-/* Final fish-food button: use the generated cartoon PNG and no focus frame. */
-#fish-food-bag {
-    width: 3.9rem;
-    height: 4.6rem;
-    padding: 0;
-    border: 0 !important;
-    outline: 0 !important;
-    border-radius: 0;
-    clip-path: none;
-    overflow: visible;
-    background-color: transparent !important;
-    background-image: url("../assets/fish-food-bag-cartoon.png");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    box-shadow: none !important;
-    -webkit-tap-highlight-color: transparent;
-}
-
-#fish-food-bag::before,
-#fish-food-bag::after {
-    content: none !important;
-}
-
-#fish-food-bag:hover,
-#fish-food-bag:focus,
-#fish-food-bag:focus-visible,
-#fish-food-bag:active,
-#fish-food-bag.is-active {
-    border: 0 !important;
-    outline: 0 !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-}
-/* Catch dialog: show the exact caught fish and keep action buttons level. */
-.pond-caught-swimmer {
-    position: absolute !important;
-    left: 3.1rem !important;
-    top: 3.34rem !important;
-    z-index: 3;
-    opacity: .92;
-    filter: saturate(.96) drop-shadow(0 .2rem .22rem rgba(40, 65, 70, .16));
-    transform: translate(-50%, -50%) rotate(-8deg) scale(.72) !important;
-    animation: pondCaughtSpecificFish 1.35s ease-in-out infinite;
-}
-
-.pond-caught-swimmer.caught-mini {
-    left: 3.38rem !important;
-    top: 3.44rem !important;
-    transform: translate(-50%, -50%) rotate(-8deg) scale(1.08) !important;
-}
-
-.pond-caught-swimmer .fish-tail,
-.pond-caught-swimmer::after {
-    animation-duration: .52s;
-}
-
-.pond-catch-actions {
-    align-items: stretch;
-}
-
-.pond-catch-actions button {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.14rem;
-    min-height: 2.14rem;
-    padding: 0 .86rem;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-@keyframes pondCaughtSpecificFish {
-    0%, 100% { margin-left: -.1rem; margin-top: .02rem; }
-    50% { margin-left: .16rem; margin-top: -.08rem; }
-}
-
-/*
- * Unified pond-tool illustrations.
- * Both tools use the same 112px artboard, button box, baseline and ink palette.
- * The older CSS/PNG artwork remains above for a one-section rollback.
- */
-#water-pond {
-    --pond-tool-bottom: 1.75rem;
-    --pond-tool-gap: 0.65rem;
-    --pond-tool-right: 1.75rem;
-    --pond-tool-size: 4.85rem;
-}
-
-#fish-food-bag,
-#fish-net-tool {
-    position: fixed;
-    bottom: var(--pond-tool-bottom);
-    z-index: 20;
-    width: var(--pond-tool-size);
-    height: var(--pond-tool-size);
-    padding: 0;
-    border: 0 !important;
-    border-radius: 0;
-    outline: 0 !important;
-    background-color: transparent !important;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 100% 100%;
-    box-shadow: none !important;
-    opacity: 0.86;
-    cursor: pointer;
-    transform: none;
-    transform-origin: center bottom;
-    transition: opacity 180ms ease, filter 180ms ease, transform 220ms cubic-bezier(.2, .76, .24, 1);
-    -webkit-tap-highlight-color: transparent;
-}
-
-#fish-food-bag {
-    right: var(--pond-tool-right);
-    background-image: url('/pond-tools/fish-food.svg') !important;
-}
-
-#water-pond #fish-food-bag:focus-visible {
-    outline: 2px solid var(--sl-color-accent) !important;
-    outline-offset: 3px;
-    border-radius: .75rem;
-}
-
-#pond-feeding-hint {
-    position: fixed;
-    right: var(--pond-tool-right);
-    bottom: calc(var(--pond-tool-bottom) + var(--pond-tool-size) + .65rem);
-    z-index: 20;
-    max-width: calc(100vw - 2 * var(--pond-tool-right));
-    margin: 0;
-    padding: .4rem .7rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: .5rem;
-    background: var(--sl-color-bg);
-    color: var(--sl-color-white);
-    font-family: var(--font-prose);
-    font-size: .8rem;
-    line-height: 1.4;
-}
-
-.pond-feeding-touch {
-    display: none;
-}
-
-@media (pointer: coarse) {
-    .pond-feeding-mouse {
-        display: none;
-    }
-
-    .pond-feeding-touch {
-        display: inline;
-    }
-}
-
-#fish-net-tool {
-    right: calc(var(--pond-tool-right) + var(--pond-tool-size) + var(--pond-tool-gap));
-    background-image: url('/pond-tools/fish-net.svg');
-}
-
-#fish-food-bag::before,
-#fish-food-bag::after,
-#fish-net-tool::before,
-#fish-net-tool::after {
-    content: none !important;
-}
-
-#fish-food-bag:hover,
-#fish-food-bag:focus,
-#fish-food-bag:focus-visible,
-#fish-food-bag:active,
-#fish-food-bag.is-active,
-#fish-net-tool:hover,
-#fish-net-tool:focus-visible,
-#fish-net-tool.is-active {
-    opacity: 1;
-    filter: saturate(1.03) drop-shadow(0 .55rem .75rem rgba(44, 89, 99, .2));
-    transform: translateY(-0.28rem) scale(1.025);
+@keyframes pond-water-ripple {
+    from { opacity: var(--ripple-opacity, .42); }
+    to { opacity: 0; width: var(--ripple-size, 76px); height: calc(var(--ripple-size, 76px) * .52); }
 }
 
 #fish-net-cursor {
-    width: 5.4rem;
-    height: 5.4rem;
-    background: url('/pond-tools/fish-net.svg') center / 100% 100% no-repeat;
-    transform: translate(-46%, -42%);
-    filter: drop-shadow(0 .65rem .8rem rgba(44, 89, 99, .2));
+    position: absolute;
+    z-index: 12;
+    width: 3.7rem;
+    aspect-ratio: 1;
+    transform: translate(-40%, -36%);
+    background: url('/pond-tools/fish-net.svg') center / contain no-repeat;
+    pointer-events: none;
 }
 
-#fish-net-cursor::before,
-#fish-net-cursor::after {
-    content: none !important;
+.pond-catch-result {
+    display: grid;
+    position: absolute;
+    z-index: 14;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    justify-items: center;
+    gap: .45rem;
+    padding: .55rem .75rem .7rem;
+    border: 1px solid var(--home-line);
+    border-radius: .7rem;
+    background: var(--home-surface);
+    box-shadow: 0 6px 22px #25493924;
+    cursor: auto;
+    opacity: 0;
+    transition: opacity .22s ease;
 }
 
-:root[data-theme='dark'] #fish-food-bag,
-:root[data-theme='dark'] #fish-net-tool {
-    opacity: 0.74;
-    filter: brightness(1.06) saturate(0.9);
+.pond-catch-result.is-ready { opacity: 1; }
+.pond-catch-result.is-dismissed { opacity: 0; pointer-events: none; }
+
+.pond-caught-net {
+    position: relative;
+    width: 7rem;
+    height: 5.6rem;
+    background: url('/pond-tools/fish-net.svg') 65% 42% / 4.8rem no-repeat;
 }
 
-:root[data-theme='dark'] #fish-food-bag:hover,
-:root[data-theme='dark'] #fish-food-bag:focus-visible,
-:root[data-theme='dark'] #fish-food-bag.is-active,
-:root[data-theme='dark'] #fish-net-tool:hover,
-:root[data-theme='dark'] #fish-net-tool:focus-visible,
-:root[data-theme='dark'] #fish-net-tool.is-active {
-    opacity: 0.96;
-    filter: brightness(1.12) saturate(1) drop-shadow(0 .55rem .8rem rgba(72, 169, 184, .18));
+.pond-caught-swimmer {
+    inset: 29% auto auto 21%;
+    transform: rotate(-12deg) scale(.64);
 }
 
-@media (max-width: 42rem) {
-    #water-pond {
-        --pond-tool-bottom: 5rem;
-        --pond-tool-gap: 0.35rem;
-        --pond-tool-right: 0.85rem;
-        --pond-tool-size: 3.9rem;
-    }
+.pond-caught-swimmer.caught-mini { inset: 30% auto auto 22%; transform: rotate(-15deg); }
+.pond-catch-actions { display: flex; gap: .2rem; }
+
+.pond-catch-actions button {
+    border: 0;
+    border-radius: .38rem;
+    padding: .45rem .75rem;
+    background: var(--home-tint);
+    color: var(--home-ink);
+    cursor: pointer;
+    font: 600 .82rem/1.2 var(--font-prose);
+    white-space: nowrap;
+}
+.pond-catch-actions button:hover { background: var(--home-line); }
+
+@media (max-width: 47.99rem) {
+    #pond-water { height: clamp(12rem, 60vw, 15rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #fish-food-bag,
-    #fish-net-tool {
-        transition: none;
-    }
+    .pond-lotus,
+    .fish-tail,
+    .mini-fish::after,
+    .turtle-leg { animation: none; }
+
+    .pond-ripple { animation-duration: .35s; }
+    .pond-tools button,
+    .pond-catch-result { transition: none; }
 }

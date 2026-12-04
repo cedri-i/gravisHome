@@ -2,98 +2,107 @@
 import '../styles/waterpond.css';
 ---
 
-<div id="water-pond">
-  <button id="fish-food-bag" type="button" aria-label="喂鱼" aria-pressed="false" aria-describedby="pond-feeding-hint"></button>
-  <button id="fish-net-tool" type="button" aria-label="fish net" tabindex="-1"></button>
-  <span id="pond-feeding-hint" role="status" hidden>
-    <span class="pond-feeding-mouse">点水面或在鱼粮袋上按 ↓ 投喂，Esc 退出</span>
-    <span class="pond-feeding-touch">点水面投喂，再点鱼粮袋退出</span>
-  </span>
+<section id="water-pond" aria-label="池塘">
+  <div id="pond-water">
+    <span class="pond-stones" aria-hidden="true"></span>
+    <span class="pond-lotus lotus-1"></span>
+    <span class="pond-lotus lotus-2"></span>
+    <span id="fish-net-cursor" aria-hidden="true" hidden></span>
 
-  <span class="pond-leaf leaf-1"></span>
-  <span class="pond-leaf leaf-2"></span>
-  <span class="pond-leaf leaf-3"></span>
-  <span class="pond-lotus lotus-1"></span>
-  <span class="pond-lotus lotus-2"></span>
-  <span id="fish-net-cursor" aria-hidden="true" hidden></span>
+    <span class="pond-turtle turtle-1">
+      <span class="turtle-head"></span>
+      <span class="turtle-leg leg-1"></span>
+      <span class="turtle-leg leg-2"></span>
+      <span class="turtle-leg leg-3"></span>
+      <span class="turtle-leg leg-4"></span>
+    </span>
 
-  <span class="pond-turtle turtle-1">
-    <span class="turtle-head"></span>
-    <span class="turtle-leg leg-1"></span>
-    <span class="turtle-leg leg-2"></span>
-    <span class="turtle-leg leg-3"></span>
-    <span class="turtle-leg leg-4"></span>
-  </span>
+    <span class="pond-fish fish-1 koi-orange">
+      <span class="fish-tail"></span>
+      <span class="fish-fin top"></span>
+      <span class="fish-fin side"></span>
+      <span class="fish-eye"></span>
+      <span class="fish-mark mark-1"></span>
+      <span class="fish-mark mark-2"></span>
+    </span>
 
-  <span class="pond-fish fish-1 koi-orange">
-    <span class="fish-tail"></span>
-    <span class="fish-fin top"></span>
-    <span class="fish-fin side"></span>
-    <span class="fish-eye"></span>
-    <span class="fish-mark mark-1"></span>
-    <span class="fish-mark mark-2"></span>
-  </span>
+    <span class="pond-fish fish-2 koi-red">
+      <span class="fish-tail"></span>
+      <span class="fish-fin top"></span>
+      <span class="fish-fin side"></span>
+      <span class="fish-eye"></span>
+      <span class="fish-mark mark-1"></span>
+      <span class="fish-mark mark-2"></span>
+    </span>
 
-  <span class="pond-fish fish-2 koi-red">
-    <span class="fish-tail"></span>
-    <span class="fish-fin top"></span>
-    <span class="fish-fin side"></span>
-    <span class="fish-eye"></span>
-    <span class="fish-mark mark-1"></span>
-    <span class="fish-mark mark-2"></span>
-  </span>
-
-  <span class="pond-fish mini-fish mini-1 koi-white"></span>
-  <span class="pond-fish mini-fish mini-2 koi-gold"></span>
-  <span class="pond-fish mini-fish mini-3 koi-blue"></span>
-  <span class="pond-fish mini-fish mini-4 koi-white"></span>
-  <span class="pond-fish mini-fish mini-5 koi-gold"></span>
-</div>
+    <span class="pond-fish mini-fish mini-1 koi-white"></span>
+    <span class="pond-fish mini-fish mini-2 koi-gold"></span>
+    <span class="pond-fish mini-fish mini-3 koi-blue"></span>
+    <span class="pond-fish mini-fish mini-4 koi-white"></span>
+    <span class="pond-fish mini-fish mini-5 koi-gold"></span>
+    <span id="pond-feeding-hint" role="status" hidden>
+      <span class="pond-feeding-mouse">点水面或按 ↓ 投喂，Esc 退出</span>
+      <span class="pond-feeding-touch">点水面投喂，再点「喂鱼」退出</span>
+    </span>
+  </div>
+  <div class="pond-tools">
+    <button id="fish-food-bag" type="button" aria-pressed="false" aria-keyshortcuts="ArrowDown" aria-describedby="pond-feeding-hint">
+      <span class="pond-tool-icon" aria-hidden="true"></span>喂鱼
+    </button>
+    <button id="fish-net-tool" type="button" aria-pressed="false" aria-keyshortcuts="ArrowDown">
+      <span class="pond-tool-icon" aria-hidden="true"></span>捞鱼
+    </button>
+  </div>
+</section>
 
 <script is:inline>
   (() => {
-    const pond = document.getElementById('water-pond');
+    const water = document.getElementById('pond-water');
     const foodBag = document.getElementById('fish-food-bag');
     const feedingHint = document.getElementById('pond-feeding-hint');
     const fishNet = document.getElementById('fish-net-tool');
     const fishNetCursor = document.getElementById('fish-net-cursor');
 
-    if (!pond) return;
+    if (!water) return;
 
     const grainsPerDrop = 8;
     const maxGrains = 32;
     const dropInterval = 350;
     const turtleTurnLimit = 1.8; // Degrees per 60 Hz frame.
     const foodGrains = [];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let feedingMode = false;
+    let nettingMode = false;
     let lastDropAt = -Infinity;
     let animationFrame;
     let lastFrameAt;
     let lastUserActivity = performance.now();
     let bounds = getPondBounds();
     const swimmers = [];
-    const lotusPads = [];
+    const lotusPads = [...water.querySelectorAll('.pond-lotus')];
     const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     const angleDiff = (target, current) => (((target - current + 180) % 360 + 360) % 360) - 180;
     const rand = (min, max) => min + Math.random() * (max - min);
     const isLightTheme = () => document.documentElement.dataset.theme === 'light';
 
     function getPondBounds() {
-      const { innerWidth: width, innerHeight: height } = window;
-      const inset = Math.min(8, width / 2);
+      const { clientWidth: width, clientHeight: height } = water;
+      const insetX = Math.min(12, width / 2);
+      const insetY = Math.min(14, height / 2);
       return {
         width,
-        left: inset,
-        right: width - inset,
-        top: Math.min(86, height / 4),
-        bottom: height - Math.min(82, height / 4),
+        height,
+        left: insetX,
+        right: width - insetX,
+        top: insetY,
+        bottom: height - insetY,
       };
     }
 
     function createRipple(x, y, strength = 1) {
-      const isBite = strength < 0.75;
-      const rings = isBite ? 1 : strength > 1 ? 3 : 2;
-      const size = isBite ? 38 : strength > 1 ? 150 : 112;
+      const small = strength < 0.75;
+      const rings = small ? 1 : strength > 1 ? 3 : 2;
+      const size = small ? 38 : strength > 1 ? 104 : 76;
 
       for (let i = 0; i < rings; i++) {
         const ripple = document.createElement('span');
@@ -101,47 +110,50 @@ import '../styles/waterpond.css';
         ripple.style.left = `${x}px`;
         ripple.style.top = `${y}px`;
         ripple.style.setProperty('--ripple-delay', `${i * 110}ms`);
-        ripple.style.setProperty('--ripple-size', `${size + i * 34}px`);
+        ripple.style.setProperty('--ripple-size', `${size + i * 22}px`);
         ripple.style.setProperty('--ripple-opacity', `${0.42 - i * 0.08}`);
-        pond.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 2200 + i * 120);
+        water.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 1500 + i * 110);
       }
     }
 
     function setNetMode(next) {
-      fishNet?.classList.toggle('is-active', next);
+      nettingMode = next;
       fishNet?.setAttribute('aria-pressed', String(next));
-      document.body.classList.toggle('is-netting-fish', next);
-      fishNetCursor?.toggleAttribute('hidden', !next);
+      water.classList.toggle('is-netting-fish', next);
+      if (!next) fishNetCursor?.setAttribute('hidden', '');
     }
 
     function setFeedingMode(next) {
       if (next) setNetMode(false);
       feedingMode = next;
-      foodBag?.classList.toggle('is-active', feedingMode);
       foodBag?.setAttribute('aria-pressed', String(feedingMode));
       feedingHint?.toggleAttribute('hidden', !feedingMode);
-      document.body.classList.toggle('is-feeding-fish', feedingMode);
+      water.classList.toggle('is-feeding-fish', feedingMode);
     }
 
-    foodBag?.addEventListener('click', (event) => {
+    foodBag?.addEventListener('click', () => {
       wakeRestingTurtle();
-      event.stopPropagation();
       setFeedingMode(!feedingMode);
     });
 
     foodBag?.addEventListener('keydown', (event) => {
       if (!feedingMode || event.key !== 'ArrowDown') return;
       event.preventDefault();
-      if (!event.repeat) dropFood(window.innerWidth / 2, window.innerHeight / 2);
+      if (!event.repeat) dropFood(bounds.width / 2, bounds.height / 2);
     });
 
-    fishNet?.addEventListener('click', (event) => {
+    fishNet?.addEventListener('click', () => {
       wakeRestingTurtle();
-      event.stopPropagation();
-      const next = !fishNet.classList.contains('is-active');
+      const next = !nettingMode;
       if (next) setFeedingMode(false);
       setNetMode(next);
+    });
+
+    fishNet?.addEventListener('keydown', (event) => {
+      if (!nettingMode || event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      if (!event.repeat) tryCatchFish(bounds.width / 2, bounds.height / 2);
     });
 
     function initSwimmers() {
@@ -157,14 +169,14 @@ import '../styles/waterpond.css';
       ];
 
       for (const p of startPoints) {
-        const el = document.querySelector(p.selector);
+        const el = water.querySelector(p.selector);
         if (!el) continue;
 
         swimmers.push({
           el,
           kind: p.kind,
-          x: window.innerWidth * p.x,
-          y: window.innerHeight * p.y,
+          x: bounds.width * p.x,
+          y: bounds.height * p.y,
           vx: p.vx,
           vy: p.vy,
           size: p.size,
@@ -174,8 +186,8 @@ import '../styles/waterpond.css';
           wanderSpeed: p.kind === 'turtle' ? 0.004 : 0.010 + Math.random() * 0.008,
           nextLotusAt: p.kind === 'turtle' ? Infinity : performance.now() + rand(2600, 9800),
           lotusVisit: null,
-          halfWidth: 0,
-          halfHeight: 0,
+          halfWidth: el.offsetWidth / 2,
+          halfHeight: el.offsetHeight / 2,
           foodGrain: null,
           nextBiteAt: 0,
           turtleState: p.kind === 'turtle' ? 'roam' : null,
@@ -184,7 +196,7 @@ import '../styles/waterpond.css';
         });
       }
 
-      document.querySelectorAll('.pond-lotus').forEach((el) => lotusPads.push(el));
+      swimmers.forEach(renderSwimmer);
     }
 
     function dropFood(x, y) {
@@ -225,7 +237,7 @@ import '../styles/waterpond.css';
         foodGrains.push(grain);
       }
 
-      pond.appendChild(grains);
+      water.appendChild(grains);
       createRipple(x, y, 1.5);
     }
 
@@ -279,11 +291,10 @@ import '../styles/waterpond.css';
 
     function getElementCenter(el) {
       const rect = el.getBoundingClientRect();
+      const surface = water.getBoundingClientRect();
       return {
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-        width: rect.width,
-        height: rect.height,
+        x: rect.left - surface.left + rect.width / 2,
+        y: rect.top - surface.top + rect.height / 2,
       };
     }
 
@@ -297,7 +308,7 @@ import '../styles/waterpond.css';
         startedAt: now,
         expiresAt: now + rand(5200, 9000),
         angle: Math.atan2(fish.y - center.y, fish.x - center.x),
-        radius: rand(fish.kind === 'mini' ? 54 : 72, fish.kind === 'mini' ? 86 : 112),
+        radius: fish.kind === 'mini' ? rand(26, 43) : rand(40, 58),
         clockwise,
         orbitSpeed: rand(0.010, 0.018) * clockwise,
       };
@@ -308,17 +319,6 @@ import '../styles/waterpond.css';
       fish.nextLotusAt = now + rand(9500, 21000);
       fish.vx += rand(-0.5, 0.5);
       fish.vy += rand(-0.32, 0.32);
-    }
-
-    function getRestButtonTarget() {
-      const candidates = [foodBag, fishNet].filter(Boolean);
-      if (!candidates.length) return null;
-      const target = candidates[Math.floor(Math.random() * candidates.length)];
-      const rect = target.getBoundingClientRect();
-      return {
-        x: rect.left + rect.width * rand(0.36, 0.64),
-        y: rect.top + rect.height * rand(0.32, 0.55),
-      };
     }
 
     function wakeRestingTurtle() {
@@ -333,11 +333,9 @@ import '../styles/waterpond.css';
     }
 
     function showCatchResult(caught) {
-      pond.querySelector('.pond-catch-result')?.remove();
+      water.querySelector('.pond-catch-result')?.remove();
 
       const result = document.createElement('div');
-      const x = caught.x;
-      const y = caught.y;
       const caughtFish = caught.el.cloneNode(true);
 
       caughtFish.removeAttribute('style');
@@ -347,13 +345,8 @@ import '../styles/waterpond.css';
       result.className = 'pond-catch-result';
       result.setAttribute('role', 'dialog');
       result.setAttribute('aria-label', '捞到鱼之后的选择');
-      result.style.left = clamp(x, 150, window.innerWidth - 150) + 'px';
-      result.style.top = clamp(y - 48, 135, window.innerHeight - 150) + 'px';
       result.innerHTML = [
         '<div class="pond-caught-net" aria-hidden="true">',
-          '<span class="pond-caught-handle"></span>',
-          '<span class="pond-caught-rim"></span>',
-          '<span class="pond-caught-mesh"></span>',
           '<span class="pond-caught-fish-slot"></span>',
         '</div>',
         '<div class="pond-catch-actions" aria-label="捞到的鱼怎么办">',
@@ -368,11 +361,13 @@ import '../styles/waterpond.css';
         button.addEventListener('click', (event) => {
           event.stopPropagation();
           result.classList.add('is-dismissed');
+          fishNet?.focus({ preventScroll: true });
           setTimeout(() => result.remove(), 220);
         });
       });
 
-      pond.appendChild(result);
+      water.appendChild(result);
+      result.querySelector('button')?.focus({ preventScroll: true });
       setTimeout(() => result.classList.add('is-ready'), 20);
     }
 
@@ -409,10 +404,11 @@ import '../styles/waterpond.css';
     function animateSwimmers(now) {
       const step = clamp((now - lastFrameAt) / (1000 / 60), 0, 2);
       lastFrameAt = now;
-      const { width, top, bottom } = bounds;
+      const { width, left, right, top, bottom } = bounds;
       if (foodGrains.length) updateFood(now);
 
       for (const fish of swimmers) {
+        if (reduceMotion.matches && !fish.foodGrain) continue;
         fish.wander += fish.wanderSpeed * step;
 
         const isTurtle = fish.kind === 'turtle';
@@ -469,11 +465,8 @@ import '../styles/waterpond.css';
           const idleFor = now - lastUserActivity;
 
           if (fish.turtleState === 'roam' && idleFor > 11500) {
-            const restTarget = getRestButtonTarget();
-            if (restTarget) {
-              fish.turtleState = 'approach';
-              fish.turtleRestTarget = restTarget;
-            }
+            fish.turtleState = 'approach';
+            fish.turtleRestTarget = { x: width * 0.8, y: bounds.height * 0.79 };
           }
 
           if (fish.turtleState === 'approach' && fish.turtleRestTarget) {
@@ -501,8 +494,14 @@ import '../styles/waterpond.css';
 
           if (fish.turtleState === 'leaving') {
             if (now > fish.turtleRestUntil) fish.turtleState = 'roam';
-            else targetVx += fish.x < width / 2 ? -0.6 : 0.6;
+            else targetVx += fish.x < width / 2 ? 0.6 : -0.6;
           }
+        }
+
+        if (!grain && (!isTurtle || fish.turtleState === 'roam')) {
+          const margin = isMini ? 12 : 27;
+          targetVx += (clamp(fish.x, left + margin, right - margin) - fish.x) * 0.047;
+          targetVy += (clamp(fish.y, top + margin, bottom - margin) - fish.y) * 0.047;
         }
 
         const acceleration = grain ? 0.075 : isTurtle ? 0.012 : 0.022;
@@ -510,7 +509,7 @@ import '../styles/waterpond.css';
         fish.vx += (targetVx - fish.vx) * blend;
         fish.vy += (targetVy - fish.vy) * blend;
 
-        const comfort = grain ? (isMini ? 32 : 58) : (isMini ? 58 : 82);
+        const comfort = grain ? (isMini ? 24 : 41) : (isMini ? 36 : 56);
         for (const other of swimmers) {
           if (other === fish || other.kind === 'turtle') continue;
 
@@ -537,8 +536,10 @@ import '../styles/waterpond.css';
         fish.x += fish.vx * step;
         fish.y += fish.vy * step;
 
-        if (fish.x < -140) fish.x = width + 140;
-        if (fish.x > width + 140) fish.x = -140;
+        if (fish.x < left || fish.x > right) {
+          fish.x = clamp(fish.x, left, right);
+          fish.vx *= -0.72;
+        }
         if (fish.y < top) {
           fish.y = top;
           fish.vy = Math.abs(fish.vy) * 0.72;
@@ -556,88 +557,81 @@ import '../styles/waterpond.css';
           fish.angle += isTurtle ? clamp(turn, -limit, limit) : turn;
         }
 
-        fish.el.style.transform = `translate3d(${fish.x - fish.halfWidth}px, ${fish.y - fish.halfHeight}px, 0) rotate(${fish.angle}deg) scale(${fish.size})`;
+        renderSwimmer(fish);
       }
 
       animationFrame = requestAnimationFrame(animateSwimmers);
     }
 
-    let lastRipple = 0;
+    function renderSwimmer(fish) {
+      fish.el.style.transform = `translate3d(${fish.x - fish.halfWidth}px, ${fish.y - fish.halfHeight}px, 0) rotate(${fish.angle}deg) scale(${fish.size})`;
+    }
 
-    window.addEventListener('pointermove', (event) => {
-      if (!isLightTheme()) return;
+    function pointerPosition(event) {
+      const rect = water.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
 
+    water.addEventListener('pointermove', (event) => {
+      if (!nettingMode || event.pointerType === 'touch' || event.target.closest('.pond-catch-result')) return;
+      const { x, y } = pointerPosition(event);
+      fishNetCursor.style.left = `${x}px`;
+      fishNetCursor.style.top = `${y}px`;
+      fishNetCursor.hidden = false;
+    });
+
+    water.addEventListener('pointerleave', () => { fishNetCursor.hidden = true; });
+
+    water.addEventListener('click', (event) => {
+      if (!event.detail || event.target.closest('.pond-catch-result')) return;
       wakeRestingTurtle();
-      const now = Date.now();
+      const { x, y } = pointerPosition(event);
+      if (nettingMode) tryCatchFish(x, y);
+      else if (feedingMode) dropFood(x, y);
+      else createRipple(x, y, 0.7);
+    });
 
-      if (now - lastRipple > 145) {
-        lastRipple = now;
-        createRipple(event.clientX, event.clientY, 0.85);
-      }
+    window.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (feedingMode) setFeedingMode(false);
+      if (nettingMode) setNetMode(false);
+    });
 
-      if (fishNet?.classList.contains('is-active') && fishNetCursor) {
-        fishNetCursor.style.left = `${event.clientX}px`;
-        fishNetCursor.style.top = `${event.clientY}px`;
-      }
-
-      if (feedingMode) return;
-
-      for (const fish of swimmers) {
-        if (fish.kind === 'turtle' || fish.foodGrain) continue;
-
-        const dx = fish.x - event.clientX;
-        const dy = fish.y - event.clientY;
-        const d = Math.hypot(dx, dy);
-
-        if (d < 180 && d > 0.1) {
-          const force = (180 - d) / 180;
-          fish.vx += (dx / d) * force * 0.55;
-          fish.vy += (dy / d) * force * 0.42;
+    function resizeWater() {
+      const next = getPondBounds();
+      if (!next.width || !next.height) return;
+      if (bounds.width && (next.width !== bounds.width || next.height !== bounds.height)) {
+        const scaleX = next.width / bounds.width;
+        const scaleY = next.height / bounds.height;
+        for (const fish of swimmers) {
+          fish.x = clamp(fish.x * scaleX, next.left, next.right);
+          fish.y = clamp(fish.y * scaleY, next.top, next.bottom);
+          if (fish.turtleRestTarget) {
+            fish.turtleRestTarget.x *= scaleX;
+            fish.turtleRestTarget.y *= scaleY;
+          }
+        }
+        for (const grain of foodGrains) {
+          grain.startX *= scaleX;
+          grain.startY *= scaleY;
         }
       }
-    });
-
-    window.addEventListener('click', (event) => {
-      wakeRestingTurtle();
-      if (event.target.closest?.('#fish-food-bag, #fish-net-tool, .pond-catch-result')) return;
-      if (!isLightTheme()) return;
-
-      if (fishNet?.classList.contains('is-active')) {
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation?.();
-        tryCatchFish(event.clientX, event.clientY);
-        return;
-      }
-
-      if (!feedingMode || !event.detail || event.defaultPrevented) return;
-      if (event.target.closest?.('a, button, input, select, textarea, label, summary, form, dialog, [contenteditable], [role="button"], [role="link"], [role="dialog"], .header')) return;
-      dropFood(event.clientX, event.clientY);
-    }, { capture: true });
-
-    window.addEventListener('scroll', wakeRestingTurtle, { passive: true });
-    window.addEventListener('wheel', wakeRestingTurtle, { passive: true });
-    window.addEventListener('touchstart', wakeRestingTurtle, { passive: true });
-    window.addEventListener('keydown', (event) => {
-      wakeRestingTurtle();
-      if (event.key === 'Escape' && feedingMode) setFeedingMode(false);
-    });
-
-    window.addEventListener('resize', () => {
-      bounds = getPondBounds();
+      bounds = next;
       for (const fish of swimmers) {
-        fish.x = clamp(fish.x, -120, bounds.width + 120);
-        fish.y = clamp(fish.y, bounds.top, bounds.bottom);
+        fish.halfWidth = fish.el.offsetWidth / 2;
+        fish.halfHeight = fish.el.offsetHeight / 2;
+        renderSwimmer(fish);
       }
-    });
+    }
 
     function updatePondTheme() {
       if (isLightTheme()) {
         if (animationFrame !== undefined) return;
-        for (const fish of swimmers) {
-          fish.halfWidth = fish.el.offsetWidth / 2;
-          fish.halfHeight = fish.el.offsetHeight / 2;
+        if (!swimmers.length) {
+          bounds = getPondBounds();
+          initSwimmers();
         }
+        resizeWater();
         lastFrameAt = performance.now();
         animationFrame = requestAnimationFrame(animateSwimmers);
       } else {
@@ -646,11 +640,12 @@ import '../styles/waterpond.css';
         lastDropAt = -Infinity;
         setFeedingMode(false);
         setNetMode(false);
+        water.querySelector('.pond-catch-result')?.remove();
         while (foodGrains.length) removeGrain(foodGrains.length - 1);
       }
     }
 
-    initSwimmers();
+    new ResizeObserver(resizeWater).observe(water);
     updatePondTheme();
     new MutationObserver(updatePondTheme).observe(document.documentElement, {
       attributes: true,

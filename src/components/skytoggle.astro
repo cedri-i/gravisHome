@@ -1,7 +1,18 @@
-<button id=sky-toggle aria-label=Toggle-day-night>
-  <span class=moon>&#127769;</span>
-  <span class=sun>&#9728;&#65039;</span>
+---
+import { Moon, Sun } from 'lucide-astro';
+---
+
+<button id="sky-toggle" type="button" aria-label="切换深浅色模式">
+  <span class="moon" aria-hidden="true"><Moon size={22} strokeWidth={1.6} /></span>
+  <span class="sun" aria-hidden="true"><Sun size={22} strokeWidth={1.6} /></span>
 </button>
+
+<style>
+  #sky-toggle { color: var(--sl-color-text); }
+  #sky-toggle span :global(svg) { display: block; }
+  #sky-toggle:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: .15rem; }
+  :global(:root[data-theme='light']) #sky-toggle::before { background: var(--home-line); }
+</style>
 
 <script is:inline>
   const btn = document.getElementById('sky-toggle');

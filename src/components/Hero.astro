@@ -1,6 +1,21 @@
 ---
 import DefaultHero from '@astrojs/starlight/components/Hero.astro';
 import ContentDates from './ContentDates.astro';
+import WaterPond from './WaterPond.astro';
+
+const isHome = Astro.url.pathname === '/';
 ---
-<DefaultHero><slot /></DefaultHero>
-<ContentDates />
+{isHome ? (
+  <div class="home-hero">
+    <div class="home-hero-copy">
+      <DefaultHero><slot /></DefaultHero>
+      <ContentDates />
+    </div>
+    <WaterPond />
+  </div>
+) : (
+  <>
+    <DefaultHero><slot /></DefaultHero>
+    <ContentDates />
+  </>
+)}
