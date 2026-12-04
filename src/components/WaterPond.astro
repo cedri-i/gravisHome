@@ -42,15 +42,11 @@ import '../styles/waterpond.css';
   </div>
   <span id="fish-net-cursor" aria-hidden="true" hidden></span>
   <div class="pond-tools">
-    <span id="pond-feeding-hint" role="status" hidden>
-      <span class="pond-feeding-mouse">点水面或按 ↓ 投喂，Esc 退出</span>
-      <span class="pond-feeding-touch">点水面投喂，再点「喂鱼」退出</span>
-    </span>
-    <button id="fish-food-bag" type="button" aria-pressed="false" aria-keyshortcuts="ArrowDown" aria-describedby="pond-feeding-hint">
-      <span class="pond-tool-icon" aria-hidden="true"></span>喂鱼
+    <button id="fish-food-bag" type="button" aria-label="喂鱼" aria-pressed="false" aria-keyshortcuts="ArrowDown">
+      <span class="pond-tool-icon" aria-hidden="true"></span>
     </button>
-    <button id="fish-net-tool" type="button" aria-pressed="false" aria-keyshortcuts="ArrowDown">
-      <span class="pond-tool-icon" aria-hidden="true"></span>捞鱼
+    <button id="fish-net-tool" type="button" aria-label="捞鱼" aria-pressed="false" aria-keyshortcuts="ArrowDown">
+      <span class="pond-tool-icon" aria-hidden="true"></span>
     </button>
   </div>
 </section>
@@ -60,7 +56,6 @@ import '../styles/waterpond.css';
     const pond = document.getElementById('water-pond');
     const water = document.getElementById('pond-water');
     const foodBag = document.getElementById('fish-food-bag');
-    const feedingHint = document.getElementById('pond-feeding-hint');
     const fishNet = document.getElementById('fish-net-tool');
     const fishNetCursor = document.getElementById('fish-net-cursor');
 
@@ -130,7 +125,6 @@ import '../styles/waterpond.css';
       if (next) setNetMode(false);
       feedingMode = next;
       foodBag?.setAttribute('aria-pressed', String(feedingMode));
-      feedingHint?.toggleAttribute('hidden', !feedingMode);
       document.body.classList.toggle('is-feeding-fish', feedingMode);
     }
 

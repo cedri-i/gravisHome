@@ -55,35 +55,21 @@ body.is-feeding-fish {
     z-index: 20;
     inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: .28rem;
-    padding: .14rem .24rem;
-    border: 1px solid #547c6a52;
-    border-radius: .75rem;
-    background: color-mix(in srgb, var(--home-surface) 88%, transparent);
-    box-shadow: 0 .25rem .9rem #224c3e16;
+    gap: .32rem;
+    pointer-events: none;
 }
 
 .pond-tools button {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    min-height: 2.75rem;
-    border: 1px solid transparent;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 0;
     border-radius: .55rem;
-    padding: .2rem .64rem;
+    padding: 0;
     background: transparent;
-    color: var(--home-ink);
     cursor: pointer;
-    font: 600 .84rem/1.2 var(--font-prose);
-    transition: background-color .18s ease, border-color .18s ease;
-}
-
-.pond-tools button:hover,
-.pond-tools button[aria-pressed='true'] {
-    background: var(--home-tint);
-    border-color: var(--home-line);
+    pointer-events: auto;
 }
 
 .pond-tools button:focus-visible,
@@ -93,33 +79,23 @@ body.is-feeding-fish {
 }
 
 .pond-tool-icon {
-    width: 1.45rem;
-    height: 1.45rem;
+    width: 2.9rem;
+    height: 2.9rem;
     background: var(--pond-tool-image) center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px #244d4126);
+    transition: transform .18s ease, filter .18s ease;
 }
 
 #fish-food-bag { --pond-tool-image: url('/pond-tools/fish-food.svg'); }
 #fish-net-tool { --pond-tool-image: url('/pond-tools/fish-net.svg'); }
 
-#pond-feeding-hint {
-    position: absolute;
-    inset: auto 0 calc(100% + .5rem) auto;
-    width: max-content;
-    max-width: calc(100vw - 2rem);
-    padding: .28rem .54rem;
-    border: 1px solid #547c6a35;
-    border-radius: .38rem;
-    background: var(--home-surface);
-    color: var(--home-ink);
-    font: .76rem/1.45 var(--font-prose);
-    pointer-events: none;
+.pond-tools button[aria-pressed='true'] .pond-tool-icon {
+    transform: translateY(-3px) scale(1.08);
+    filter: drop-shadow(0 3px 4px #244d4159) saturate(1.17);
 }
 
-.pond-feeding-touch { display: none; }
-
-@media (pointer: coarse) {
-    .pond-feeding-mouse { display: none; }
-    .pond-feeding-touch { display: inline; }
+@media (hover: hover) {
+    .pond-tools button:hover .pond-tool-icon { filter: drop-shadow(0 3px 4px #244d4159) saturate(1.17); }
 }
 
 .pond-lotus,
@@ -407,6 +383,6 @@ body.is-feeding-fish {
     .turtle-leg { animation: none; }
 
     .pond-ripple { animation-duration: .35s; }
-    .pond-tools button,
+    .pond-tool-icon,
     .pond-catch-result { transition: none; }
 }
