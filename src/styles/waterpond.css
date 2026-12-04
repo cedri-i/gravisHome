@@ -239,27 +239,17 @@ body.is-feeding-fish {
 
 .fish-food-grain {
     position: fixed;
+    top: 0;
+    left: 0;
     z-index: 12;
     width: 5px;
     height: 5px;
     border-radius: 999px;
-    background: #92400e;
+    background: #9a5a1f;
     box-shadow:
-        0 0 0 1px rgba(255,255,255,.35),
-        0 5px 12px rgba(80, 40, 10, .22);
-    animation: foodSink 4.2s ease-in forwards;
-}
-
-@keyframes foodSink {
-    0% {
-        opacity: .95;
-        transform: translateY(0) scale(1);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(54px) scale(.55);
-    }
+        inset 0 -1px 2px rgba(74, 35, 12, .28),
+        0 0 0 1px rgba(255, 255, 255, .35),
+        0 4px 8px rgba(80, 40, 10, .18);
 }
 
 /* 大鱼尺寸略不同 */
@@ -515,20 +505,6 @@ body.is-feeding-fish {
     to { translate: -1px 2px; rotate: -3deg; }
 }
 
-.fish-food-grain {
-    z-index: 12;
-    background: #9a5a1f;
-    box-shadow:
-        inset 0 -1px 2px rgba(74, 35, 12, .28),
-        0 4px 8px rgba(80, 40, 10, .18);
-    animation: foodSink 4.3s ease-in forwards;
-}
-
-@keyframes foodSink {
-    0% { opacity: .95; transform: translate3d(0, 0, 0) scale(1); }
-    45% { opacity: .9; transform: translate3d(calc(var(--food-drift, 0px) * .45), 18px, 0) scale(.88); }
-    100% { opacity: 0; transform: translate3d(var(--food-drift, 0px), 64px, 0) scale(.45); }
-}
 /* Refined pond tools */
 #fish-food-bag,
 #fish-net-tool {
@@ -1491,6 +1467,43 @@ body.is-netting-fish {
 #fish-food-bag {
     right: var(--pond-tool-right);
     background-image: url('/pond-tools/fish-food.svg') !important;
+}
+
+#water-pond #fish-food-bag:focus-visible {
+    outline: 2px solid var(--sl-color-accent) !important;
+    outline-offset: 3px;
+    border-radius: .75rem;
+}
+
+#pond-feeding-hint {
+    position: fixed;
+    right: var(--pond-tool-right);
+    bottom: calc(var(--pond-tool-bottom) + var(--pond-tool-size) + .65rem);
+    z-index: 20;
+    max-width: calc(100vw - 2 * var(--pond-tool-right));
+    margin: 0;
+    padding: .4rem .7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: .5rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font-family: var(--font-prose);
+    font-size: .8rem;
+    line-height: 1.4;
+}
+
+.pond-feeding-touch {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .pond-feeding-mouse {
+        display: none;
+    }
+
+    .pond-feeding-touch {
+        display: inline;
+    }
 }
 
 #fish-net-tool {
